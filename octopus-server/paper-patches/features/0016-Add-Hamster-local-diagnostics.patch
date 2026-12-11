@@ -5,11 +5,11 @@ Subject: [PATCH] Add Hamster local diagnostics
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 0b35a293f3436bcf8a39c4f07a88340cd9d33bcb..b58271ce5dd03c4e1c727059610a7fc116858900 100644
+index 9ac126b51a739782c76b77676c2a64f417bf1860..990223ef26087bdb557732e394f9a4ec75862149 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -96,6 +96,18 @@ public class GlobalConfiguration extends ConfigurationPart {
-         public boolean useDisplayNameInQuitMessage = false;
+@@ -141,6 +141,18 @@ public class GlobalConfiguration extends ConfigurationPart {
+         public boolean sendCommandParseFailureMessage = true;
      }
  
 +    // Octopus start - Hamster

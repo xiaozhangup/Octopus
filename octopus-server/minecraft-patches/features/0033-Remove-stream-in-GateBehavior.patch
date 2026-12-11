@@ -5,7 +5,7 @@ Subject: [PATCH] Remove stream in GateBehavior
 
 
 diff --git a/net/minecraft/world/entity/ai/behavior/GateBehavior.java b/net/minecraft/world/entity/ai/behavior/GateBehavior.java
-index 3adfb334068d3722329f91011c41d5e59b1956c9..9975c19eb1bdafc8bbfb304ad244aa1fecc8ce3c 100644
+index d744c30d2cd9750b84840870c4ba9ae087f41fe8..b5cc9991fbe07f79af152d43e3f37d4f96565bb2 100644
 --- a/net/minecraft/world/entity/ai/behavior/GateBehavior.java
 +++ b/net/minecraft/world/entity/ai/behavior/GateBehavior.java
 @@ -85,7 +85,16 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>

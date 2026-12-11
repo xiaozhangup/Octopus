@@ -5,10 +5,10 @@ Subject: [PATCH] Skip impossible end exit portal pattern scans
 
 
 diff --git a/net/minecraft/world/level/dimension/end/EnderDragonFight.java b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-index 5440b181eca0a97b42742fdd21f7c27accc0a3ec..ef813afd79256152e932cd7f164858a29abd0dd7 100644
+index 06657e723cb734bb60a3c67d6da8818fe7887203..b095fbbb816969f4e8ebcb93f76e2837c4c1bf75 100644
 --- a/net/minecraft/world/level/dimension/end/EnderDragonFight.java
 +++ b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
-@@ -91,6 +91,7 @@ public class EnderDragonFight extends SavedData {
+@@ -90,6 +90,7 @@ public class EnderDragonFight extends SavedData {
          .aisle("       ", "  ###  ", " ##### ", " ##### ", " ##### ", "  ###  ", "       ")
          .where('#', BlockInWorld.hasState(BlockPredicate.forBlock(Blocks.BEDROCK)))
          .build();
@@ -16,7 +16,7 @@ index 5440b181eca0a97b42742fdd21f7c27accc0a3ec..ef813afd79256152e932cd7f164858a2
      private int ticksSinceDragonSeen;
      private int aliveCrystals;
      private int ticksSinceCrystalsScanned;
-@@ -345,6 +346,12 @@ public class EnderDragonFight extends SavedData {
+@@ -344,6 +345,12 @@ public class EnderDragonFight extends SavedData {
          BlockPos endPodiumLocation = getPodiumLocation(this.origin);
          int maxY = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, endPodiumLocation).getY();
  
@@ -29,7 +29,7 @@ index 5440b181eca0a97b42742fdd21f7c27accc0a3ec..ef813afd79256152e932cd7f164858a2
          for (int y = maxY; y >= this.level.getMinY(); y--) {
              BlockPattern.BlockPatternMatch match = this.exitPortalPattern.find(this.level, new BlockPos(endPodiumLocation.getX(), y, endPodiumLocation.getZ()));
              if (match != null) {
-@@ -360,6 +367,41 @@ public class EnderDragonFight extends SavedData {
+@@ -359,6 +366,41 @@ public class EnderDragonFight extends SavedData {
          return null;
      }
  

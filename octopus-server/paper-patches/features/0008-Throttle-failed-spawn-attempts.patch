@@ -5,12 +5,12 @@ Subject: [PATCH] Throttle failed spawn attempts
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index f5005cc53cf0b9f85006e403302d3610ee1cadc8..0b8b290a7b20fcc74d20f1944e990785158994a8 100644
+index 2ddeb206e29f029f011349c42dfd25a7791c2eb6..831abe4ed8a74af658e3d0a5102f4a3a807f2775 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -187,6 +187,17 @@ public class WorldConfiguration extends ConfigurationPart {
-             @MergeMap
-             public Reference2IntMap<MobCategory> ticksPerSpawn = Util.make(new Reference2IntOpenHashMap<>(NaturalSpawner.SPAWNING_CATEGORIES.length), map -> Arrays.stream(NaturalSpawner.SPAWNING_CATEGORIES).forEach(mobCategory -> map.put(mobCategory, -1)));
+@@ -334,6 +334,17 @@ public class WorldConfiguration extends ConfigurationPart {
+                 map.put(MobCategory.AMBIENT, 1);
+             });
  
 +            // Paper PR start - throttle failed spawn attempts
 +            public SpawningThrottle spawningThrottle;

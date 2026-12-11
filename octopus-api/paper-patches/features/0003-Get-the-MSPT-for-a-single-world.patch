@@ -5,10 +5,10 @@ Subject: [PATCH] Get the MSPT for a single world
 
 
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index 6eadc3ca6b7b4d5ae61dd9bc7b564db63e495dfc..ccd5fa8b8e59b08c245a677ac08acd03704a3fea 100644
+index 4485e26534cc20132a66acc506a92b41ca730692..fab31474ad55f15915cfc2be2ca28c419345b27a 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
-@@ -105,6 +105,16 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
+@@ -108,6 +108,16 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
      void setVoidDamageMinBuildHeightOffset(double minBuildHeightOffset);
      // Paper end - void damage configuration
  

@@ -5,10 +5,10 @@ Subject: [PATCH] Defer player stats and advancements loading
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 5a26ea63ba289ccb1c04b981903072f22447f341..ce0da0ed0b0e33065a9b49bab33540b32ef60a73 100644
+index 7b6eb21fca7cd21266d8cdb7b5ccb043fa2177a3..68638d2294c559945bd03a6b7979802c411899a3 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -237,8 +237,10 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -241,8 +241,10 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      public ServerGamePacketListenerImpl connection;
      private final MinecraftServer server;
      public final ServerPlayerGameMode gameMode;
@@ -18,10 +18,10 @@ index 5a26ea63ba289ccb1c04b981903072f22447f341..ce0da0ed0b0e33065a9b49bab33540b3
 +    private PlayerAdvancements advancements;
 +    private ServerStatsCounter stats;
 +    // Octopus end - Defer player stats and advancements loading
-     private float lastRecordedHealthAndAbsorption = Float.MIN_VALUE;
+     private float lastRecordedHealthAndAbsorption = Float.NaN;
      private int lastRecordedFoodLevel = Integer.MIN_VALUE;
      private int lastRecordedAirLevel = Integer.MIN_VALUE;
-@@ -477,15 +479,27 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -481,15 +483,27 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      }
      // Paper end - rewrite chunk system
  
@@ -51,7 +51,7 @@ index 5a26ea63ba289ccb1c04b981903072f22447f341..ce0da0ed0b0e33065a9b49bab33540b3
          this.updateOptionsNoEvents(clientInformation); // Paper - don't call options events on login
          this.object = null;
          // CraftBukkit start
-@@ -496,6 +510,16 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -500,6 +514,16 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          // CraftBukkit end
      }
  
@@ -66,8 +66,8 @@ index 5a26ea63ba289ccb1c04b981903072f22447f341..ce0da0ed0b0e33065a9b49bab33540b3
 +    // Octopus end - Defer player stats and advancements loading
 +
      @Override
-     public BlockPos adjustSpawnLocation(final ServerLevel level, final BlockPos spawnSuggestion) {
-         CompletableFuture<Vec3> future = PlayerSpawnFinder.findSpawn(level, spawnSuggestion);
+     public void updateFallDistanceAndCheckFallDamageForClientControlledEntity(final Vec3 movement, final boolean onGround) {
+         if (movement.y < 0.0) {
 diff --git a/net/minecraft/server/network/config/PrepareSpawnTask.java b/net/minecraft/server/network/config/PrepareSpawnTask.java
 index f6601bc30fa37a309923ea9883b04233f83b2c0b..82a2cbfbcba837d299a95d58a486706099ebe8c2 100644
 --- a/net/minecraft/server/network/config/PrepareSpawnTask.java

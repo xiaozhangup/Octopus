@@ -5,10 +5,10 @@ Subject: [PATCH] Parallel world ticking
 
 
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index 0d39006698a60f7dbf47892e80c2d3b0c9f4f027..2e5296f2648153ccbf0f0147a5d42d61ded2dfd3 100644
+index b425d2f770b0a8c8ef7797f504770aeb9f2afed6..4485e26534cc20132a66acc506a92b41ca730692 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
-@@ -4686,6 +4686,34 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
+@@ -4803,6 +4803,34 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
      @NotNull
      public Collection<GeneratedStructure> getStructures(int x, int z, @NotNull Structure structure);
  

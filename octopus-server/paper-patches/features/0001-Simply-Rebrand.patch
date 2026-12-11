@@ -5,12 +5,12 @@ Subject: [PATCH] Simply Rebrand
 
 
 diff --git a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
-index 4dec88d3445b4de22d686a1c8f3ad19c038ee640..f311d644f83f3a693e993bb1d62cc78697797c8b 100644
+index 9d2fe63baff47cc95936edcef342bb69a491097d..5084b1382fd2addcda3db5dabba07528dbb7e1fb 100644
 --- a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
 +++ b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
-@@ -27,7 +27,7 @@ public final class PaperConsole extends SimpleTerminalConsole {
-     @Override
-     protected LineReader buildReader(LineReaderBuilder builder) {
+@@ -56,7 +56,7 @@ public final class PaperConsole {
+ 
+     private LineReader buildReader(LineReaderBuilder builder) {
          builder
 -                .appName("Paper")
 +                .appName("Octopus")

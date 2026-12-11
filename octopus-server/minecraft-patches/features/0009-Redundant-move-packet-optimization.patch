@@ -5,10 +5,10 @@ Subject: [PATCH] Redundant move packet optimization
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 8887f3ced3f0e7844617b10c778116f2c3cec708..9d5e7fabf77642468e2b152ee2378645e9034ecd 100644
+index cb95f66d2fb14b9e3dc273eb29c7408e63b9912c..f19b0376482fd1685857d3aa75b92e71f8db398a 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -284,6 +284,7 @@ public abstract class Entity
+@@ -280,6 +280,7 @@ public abstract class Entity
      public float yRotO;
      public float xRotO;
      private AABB bb = INITIAL_AABB;
@@ -16,7 +16,7 @@ index 8887f3ced3f0e7844617b10c778116f2c3cec708..9d5e7fabf77642468e2b152ee2378645
      public boolean onGround;
      public boolean horizontalCollision;
      public boolean verticalCollision;
-@@ -1164,6 +1165,11 @@ public abstract class Entity
+@@ -1151,6 +1152,11 @@ public abstract class Entity
              );
          }
  
@@ -28,7 +28,7 @@ index 8887f3ced3f0e7844617b10c778116f2c3cec708..9d5e7fabf77642468e2b152ee2378645
          final Vec3 originalMovement = delta; // Paper - Expose pre-collision velocity
          // Paper start - detailed watchdog information
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread("Cannot move an entity off-main");
-@@ -4727,6 +4733,11 @@ public abstract class Entity
+@@ -4748,6 +4754,11 @@ public abstract class Entity
      }
  
      public final void setBoundingBox(final AABB bb) {

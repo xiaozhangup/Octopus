@@ -5,13 +5,13 @@ Subject: [PATCH] Custom PlayerDataStorage
 
 
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 9069939b755b1aaec15be572b979ef908ad61b27..d2320c934dda6c5f1afb0a5cf798cede3d7e61bf 100644
+index 832dd1f220458b04314558fb08c8dad51a206ef2..1651a1853761e8fd05cadf2b69774fba2969aa4d 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2778,4 +2778,36 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2809,4 +2809,36 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+      * @return The contact information, or {@code null} if not set
       */
-     void allowPausing(@NotNull org.bukkit.plugin.Plugin plugin, boolean value);
-     // Paper end - API to check if the server is sleeping
+     @Nullable String getContact();
 +
 +    // Octopus start - Custom DataSource
 +    /**

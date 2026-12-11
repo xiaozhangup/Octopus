@@ -5,10 +5,10 @@ Subject: [PATCH] Add entity tick callback API
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 87f3f457c6bc8af02751033fcf5c74a185624f1f..492e78541f6a509efaacc5b1dc4b1cdd0ce3c1f6 100644
+index a9d9ceea53007286fc3019185c38e17132434bc3..b1b4caea963b202a1a71d8417edfea5df011e2e5 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2880,6 +2880,30 @@ public final class Bukkit {
+@@ -2923,6 +2923,30 @@ public final class Bukkit {
          return server.getMobGoals();
      }
  
@@ -40,10 +40,10 @@ index 87f3f457c6bc8af02751033fcf5c74a185624f1f..492e78541f6a509efaacc5b1dc4b1cdd
       * @return the datapack manager
       */
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 3fafc16104132a319ca2553cdb0aec4f9134089f..4e7f2e4d5e3c55570fb86772001bf0cca7c8c05a 100644
+index 7bfd456f8bb984895d032a4c1917c2c170cb0dce..475780b83030e688cca7794314e640fabb624aa8 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2666,6 +2666,61 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2654,6 +2654,61 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      @NotNull
      com.destroystokyo.paper.entity.ai.MobGoals getMobGoals();
  

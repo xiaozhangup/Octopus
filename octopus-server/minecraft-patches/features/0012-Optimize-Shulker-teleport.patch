@@ -5,7 +5,7 @@ Subject: [PATCH] Optimize Shulker teleport
 
 
 diff --git a/net/minecraft/world/entity/monster/Shulker.java b/net/minecraft/world/entity/monster/Shulker.java
-index 8ed256ad6dce91d44d683afdcdf1639c87ba30dc..956c3ee45eaa949ecbcf8f119d5af814150bba93 100644
+index d46709f7b6a41bf8f372cafc2a41f2408556dd7d..71c1badaba7ef649f9b15cf5246f7229c4e4253f 100644
 --- a/net/minecraft/world/entity/monster/Shulker.java
 +++ b/net/minecraft/world/entity/monster/Shulker.java
 @@ -89,6 +89,10 @@ public class Shulker extends AbstractGolem implements Enemy {
@@ -31,7 +31,7 @@ index 8ed256ad6dce91d44d683afdcdf1639c87ba30dc..956c3ee45eaa949ecbcf8f119d5af814
          if (!this.level().isClientSide() && !this.isPassenger() && !this.canStayAt(this.blockPosition(), this.getAttachFace())) {
              this.findNewAttachment();
          }
-@@ -392,6 +401,11 @@ public class Shulker extends AbstractGolem implements Enemy {
+@@ -395,6 +404,11 @@ public class Shulker extends AbstractGolem implements Enemy {
  
      protected boolean teleportSomewhere() {
          if (!this.isNoAi() && this.isAlive()) {
@@ -43,7 +43,7 @@ index 8ed256ad6dce91d44d683afdcdf1639c87ba30dc..956c3ee45eaa949ecbcf8f119d5af814
              BlockPos oldPos = this.blockPosition();
              Level level = this.level();
  
-@@ -425,11 +439,19 @@ public class Shulker extends AbstractGolem implements Enemy {
+@@ -428,11 +442,19 @@ public class Shulker extends AbstractGolem implements Enemy {
                          level.levelEvent(LevelEvent.PARTICLES_SHULKER_TELEPORT, oldPos, packedDiff);
                          this.entityData.set(DATA_PEEK_ID, (byte)0);
                          this.setTarget(null);

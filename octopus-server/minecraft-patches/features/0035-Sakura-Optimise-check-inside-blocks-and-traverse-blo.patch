@@ -13,10 +13,10 @@ The JMH benchmark of this patch can be found in SunBox's `BetterBlocksTraverse`
 Co-authored-by: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/world/entity/monster/Ghast.java b/net/minecraft/world/entity/monster/Ghast.java
-index 04f7b2b5900b03df1e012335c4100b8e8bdac28c..bb10c649722775ae05c16c6a7802433b9f6a22cb 100644
+index 4fdb59065d0a98b50b28a1f1cf0b04f0c0dc0641..5d2d1f68b65134b0296009bda6893d5ec76b442a 100644
 --- a/net/minecraft/world/entity/monster/Ghast.java
 +++ b/net/minecraft/world/entity/monster/Ghast.java
-@@ -270,7 +270,7 @@ public class Ghast extends Mob implements Enemy {
+@@ -267,7 +267,7 @@ public class Ghast extends Mob implements Enemy {
              AABB aabb = this.mob.getBoundingBox();
              AABB aabbAtDestination = aabb.move(travel);
              if (this.careful) {
@@ -26,7 +26,7 @@ index 04f7b2b5900b03df1e012335c4100b8e8bdac28c..bb10c649722775ae05c16c6a7802433b
                          return false;
                      }
 diff --git a/net/minecraft/world/level/BlockGetter.java b/net/minecraft/world/level/BlockGetter.java
-index 2a4c928281c7e455d6f210aeb599881855d328f8..4fb03447398608d48618a1b52e1ad1800c51029e 100644
+index 2339fdafca6287ecf5f1cca77cc1d9a6c60d2bad..627be818416ed8864c83df681bb580a827b655cc 100644
 --- a/net/minecraft/world/level/BlockGetter.java
 +++ b/net/minecraft/world/level/BlockGetter.java
 @@ -209,7 +209,7 @@ public interface BlockGetter extends LevelHeightAccessor {
@@ -153,9 +153,9 @@ index 2a4c928281c7e455d6f210aeb599881855d328f8..4fb03447398608d48618a1b52e1ad180
 +            if (!hitPointOpt.isEmpty()) {
 +                iterations++;
 +                Vec3 hitPoint = hitPointOpt.get();
-+                double cornerHitX = Mth.clamp(hitPoint.x, cornerVisitedBlockX + 1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
-+                double cornerHitY = Mth.clamp(hitPoint.y, cornerVisitedBlockY + 1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
-+                double cornerHitZ = Mth.clamp(hitPoint.z, cornerVisitedBlockZ + 1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
++                double cornerHitX = Math.clamp(hitPoint.x, cornerVisitedBlockX + (double)1.0E-5F, cornerVisitedBlockX + 1.0 - 1.0E-5F);
++                double cornerHitY = Math.clamp(hitPoint.y, cornerVisitedBlockY + (double)1.0E-5F, cornerVisitedBlockY + 1.0 - 1.0E-5F);
++                double cornerHitZ = Math.clamp(hitPoint.z, cornerVisitedBlockZ + (double)1.0E-5F, cornerVisitedBlockZ + 1.0 - 1.0E-5F);
 +                int oppositeCornerX = Mth.floor(cornerHitX - boxSizeX * cornerDir.getX());
 +                int oppositeCornerY = Mth.floor(cornerHitY - boxSizeY * cornerDir.getY());
 +                int oppositeCornerZ = Mth.floor(cornerHitZ - boxSizeZ * cornerDir.getZ());

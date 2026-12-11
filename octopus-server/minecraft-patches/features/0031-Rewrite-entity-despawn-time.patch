@@ -28,7 +28,7 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 4e62de956fb5624aa1d8e41b7ff07bdc6f9b4cde..50bca99ac2bff733b868a916a25cf2379dd3d20d 100644
+index 92bdd8cc3407b6f7ca85460cf38cfb63c52fdc2f..72155c0131df2408f8374f90430f087c08661146 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -183,6 +183,7 @@ public final class ChunkEntitySlices {
@@ -40,7 +40,7 @@ index 4e62de956fb5624aa1d8e41b7ff07bdc6f9b4cde..50bca99ac2bff733b868a916a25cf237
                  PlatformHooks.get().unloadEntity(entity);
                  if (entity.isVehicle()) {
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
-index 99b5026d8dfa9668caf15e9ae27619d9d433b441..9eb0872b3cbbcaf19b0e020ff572c32f572cca8d 100644
+index 85c2d2fe2f3606a26e3c67435e90f92b00eff99d..214e520d2ebc9c5e8a70b5b97f4d60b00d209820 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 @@ -51,6 +51,7 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
@@ -115,10 +115,10 @@ index 99b5026d8dfa9668caf15e9ae27619d9d433b441..9eb0872b3cbbcaf19b0e020ff572c32f
  
          private final ChunkEntitySlices[] slices = new ChunkEntitySlices[REGION_SIZE * REGION_SIZE];
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index a92b717648b612c970c49a7ef2df8cb23c1ae36f..565dfe67bbb5a7dbb2459c7308caab019fd904b1 100644
+index 0a11ecdaf5dbea846a2862ac5419c4312e36852a..2182c7e557ccbdd076e7b2d3ebdf9dec38d5baae 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -837,6 +837,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -835,6 +835,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          ProfilerFiller profiler = Profiler.get();
          this.handlingTick = true;
          this.environmentAttributes().invalidateTickCache();
@@ -127,10 +127,10 @@ index a92b717648b612c970c49a7ef2df8cb23c1ae36f..565dfe67bbb5a7dbb2459c7308caab01
          boolean runs = tickRateManager.runsNormally();
          if (runs) {
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a915971b0bcc05 100644
+index 41917da48645c12b866f47dddc8a5ae643ee92f5..db316f131eb17d35770b3d7e19c2a86d370ffd81 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -386,9 +386,11 @@ public abstract class Entity
+@@ -381,9 +381,11 @@ public abstract class Entity
      // Paper end
      public boolean freezeLocked = false; // Paper - Freeze Tick Lock API
      public boolean fixedPose = false; // Paper - Expand Pose API
@@ -143,7 +143,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
      // Paper start - EAR 2
      public final boolean defaultActivationState;
      public long activatedTick = Integer.MIN_VALUE;
-@@ -413,6 +415,7 @@ public abstract class Entity
+@@ -408,6 +410,7 @@ public abstract class Entity
      private int sectionY = Integer.MIN_VALUE;
      private int sectionZ = Integer.MIN_VALUE;
      private boolean updatingSectionStatus;
@@ -151,7 +151,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
  
      @Override
      public final boolean moonrise$isHardColliding() {
-@@ -586,6 +589,7 @@ public abstract class Entity
+@@ -581,6 +584,7 @@ public abstract class Entity
          this.setPos(0.0, 0.0, 0.0);
          this.eyeHeight = this.dimensions.eyeHeight();
          this.despawnTime = level == null || type == EntityTypes.PLAYER ? -1 : level.paperConfig().entities.spawning.despawnTime.getOrDefault(type, io.papermc.paper.configuration.type.number.IntOr.Disabled.DISABLED).or(-1); // Paper - entity despawn time limit
@@ -159,7 +159,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
      }
  
      public boolean isColliding(final BlockPos pos, final BlockState state) {
-@@ -865,12 +869,19 @@ public abstract class Entity
+@@ -860,12 +864,19 @@ public abstract class Entity
      }
  
      public void tick() {
@@ -179,7 +179,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
          this.baseTick();
      }
  
-@@ -885,8 +896,55 @@ public abstract class Entity
+@@ -880,8 +891,55 @@ public abstract class Entity
          }
  
          this.tickCount++;
@@ -236,7 +236,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
  
      // CraftBukkit start
      public void postTick() {
-@@ -2761,7 +2819,7 @@ public abstract class Entity
+@@ -2766,7 +2824,7 @@ public abstract class Entity
              if (this.maxAirTicks != this.getDefaultMaxAirSupply()) {
                  output.putInt("Bukkit.MaxAirSupply", this.getMaxAirSupply());
              }
@@ -245,7 +245,7 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
              // CraftBukkit end
              output.storeNullable("CustomName", ComponentSerialization.CODEC, this.getCustomName());
              if (this.isCustomNameVisible()) {
-@@ -5426,7 +5484,8 @@ public abstract class Entity
+@@ -5464,7 +5522,8 @@ public abstract class Entity
      public boolean shouldBeSaved() {
          return (this.removalReason == null || this.removalReason.shouldSave())
              && !this.isPassenger()
@@ -256,10 +256,10 @@ index 4b18c4a566280399e58e758f4915f64b9c849011..06b9e53b73f847f19f011e70e4a91597
  
      @Override
 diff --git a/net/minecraft/world/entity/projectile/ThrowableProjectile.java b/net/minecraft/world/entity/projectile/ThrowableProjectile.java
-index 787addf20375517333f2b75f20aff026c5b953d1..49df6d81ff3d1feb7ab2c392f7a52cad5e3d012a 100644
+index 4e8a744f826ce1ec3d2c14545c59e6521ec570ca..79880d26469e3b0c6958a37d9acbad8a87c87fdd 100644
 --- a/net/minecraft/world/entity/projectile/ThrowableProjectile.java
 +++ b/net/minecraft/world/entity/projectile/ThrowableProjectile.java
-@@ -42,6 +42,11 @@ public abstract class ThrowableProjectile extends Projectile {
+@@ -41,6 +41,11 @@ public abstract class ThrowableProjectile extends Projectile {
  
      @Override
      public void tick() {

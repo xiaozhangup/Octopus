@@ -5,10 +5,10 @@ Subject: [PATCH] Add asynchronous world loading API
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786b52a0dac 100644
+index 73cad3dd5ae1a6a63f44e9c35cf412726a2d5816..d728491847a07bd032a23e6920df3e80e871a8e6 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -260,6 +260,12 @@ public final class CraftServer implements Server {
+@@ -266,6 +266,12 @@ public final class CraftServer implements Server {
      final DedicatedServer console;
      private final DedicatedPlayerList playerList;
      private final Map<String, World> worlds = new LinkedHashMap<>();
@@ -18,10 +18,10 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
 +    private final Set<NamespacedKey> loadingWorldKeys = new HashSet<>();
 +    private final Set<me.xiaozhangup.octopus.world.AsyncWorldLoad> asyncWorldLoads = new HashSet<>();
 +    // Octopus end - asynchronous world loading
-     private YamlConfiguration configuration;
      private YamlConfiguration commandsConfiguration;
      private final Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
-@@ -1147,6 +1153,10 @@ public final class CraftServer implements Server {
+     private final Map<UUID, OfflinePlayer> offlinePlayers = new MapMaker().weakValues().makeMap();
+@@ -1075,6 +1081,10 @@ public final class CraftServer implements Server {
  
      @Override
      public World createWorld(WorldCreator creator) {
@@ -32,7 +32,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
          Preconditions.checkState(this.console.getAllLevels().iterator().hasNext(), "Cannot create additional worlds on STARTUP");
          //Preconditions.checkState(!this.console.isIteratingOverLevels, "Cannot create a world while worlds are being ticked"); // Paper - Cat - Temp disable. We'll see how this goes.
          Preconditions.checkArgument(creator != null, "WorldCreator cannot be null");
-@@ -1164,6 +1174,17 @@ public final class CraftServer implements Server {
+@@ -1092,6 +1102,17 @@ public final class CraftServer implements Server {
              throw new IllegalArgumentException("Cannot create a world with key " + creator.key() + " and name " + name + " one (or both) already match a world that exists");
          }
  
@@ -50,7 +50,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
          if (chunkGenerator == null) {
              chunkGenerator = this.getGenerator(name);
          }
-@@ -1172,6 +1193,259 @@ public final class CraftServer implements Server {
+@@ -1100,6 +1121,259 @@ public final class CraftServer implements Server {
              biomeProvider = this.getBiomeProvider(name);
          }
  
@@ -310,7 +310,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
          ResourceKey<LevelStem> actualDimension = switch (creator.environment()) {
              case NORMAL -> LevelStem.OVERWORLD;
              case NETHER -> LevelStem.NETHER;
-@@ -1197,6 +1471,11 @@ public final class CraftServer implements Server {
+@@ -1125,6 +1399,11 @@ public final class CraftServer implements Server {
          } catch (final IOException ex) {
              throw new RuntimeException("Failed to migrate legacy world " + name, ex);
          }
@@ -322,7 +322,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
          PaperWorldLoader.LoadedWorldData loadedWorldData = PaperWorldLoader.loadWorldData(
              this.console,
              dimensionKey,
-@@ -1210,12 +1489,23 @@ public final class CraftServer implements Server {
+@@ -1138,12 +1417,23 @@ public final class CraftServer implements Server {
                  loadedWorldData.levelOverrides()
              );
          }
@@ -346,7 +346,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
              WorldOptions worldOptions = new WorldOptions(creator.seed(), creator.generateStructures(), creator.bonusChest());
  
              String flatGenSettings = creator.generatorSettings();
-@@ -1248,7 +1538,7 @@ public final class CraftServer implements Server {
+@@ -1176,7 +1466,7 @@ public final class CraftServer implements Server {
  
          levelStemRegistry = contextRegistryAccess.lookupOrThrow(Registries.LEVEL_STEM);
  
@@ -355,7 +355,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
              net.minecraft.server.Main.forceUpgrade(this.console.storageSource, DataFixers.getDataFixer(), this.console.options.has("eraseCache"), () -> true, contextRegistryAccess, this.console.options.has("recreateRegionFiles"));
          }
  
-@@ -1261,49 +1551,101 @@ public final class CraftServer implements Server {
+@@ -1188,47 +1478,99 @@ public final class CraftServer implements Server {
              throw new IllegalStateException("Missing level stem for world " + name + " using key " + actualDimension);
          }
  
@@ -392,17 +392,19 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
 +        }
 +        // Octopus end - asynchronous world loading
 +
-+        return new me.xiaozhangup.octopus.world.PreparedWorld(creator, chunkGenerator, biomeProvider, actualDimension, dimensionKey, registryAccess, primaryLevelData, loadedWorldData, genSettingsFinal, customStem, biomeZoomSeed, savedDataStorage); // Octopus - asynchronous world loading
++        return new me.xiaozhangup.octopus.world.PreparedWorld(creator, chunkGenerator, biomeProvider, actualDimension, dimensionKey, registryAccess, primaryLevelData, loadedWorldData, genSettingsFinal, customStem, savedDataStorage); // Octopus - asynchronous world loading
 +    }
 +
 +    // Octopus start - asynchronous world loading
 +    private void checkWorldLoadCancelled() {
 +        if (!this.console.isRunning() || this.console.hasStopped() || Thread.currentThread().isInterrupted()) {
 +            throw new java.util.concurrent.CancellationException("Server is stopping");
-+        }
+         }
 +    }
 +    // Octopus end - asynchronous world loading
-+
+ 
+-        final SavedDataStorage savedDataStorage = new SavedDataStorage(this.console.storageSource.getDimensionPath(dimensionKey).resolve(LevelResource.DATA.id()), this.console.getFixerUpper(), registryAccess);
+-        savedDataStorage.set(WorldGenSettings.TYPE, new WorldGenSettings(genSettingsFinal.options(), genSettingsFinal.dimensions()));
 +    private ServerLevel createServerLevel(me.xiaozhangup.octopus.world.PreparedWorld prepared) { // Octopus - asynchronous world loading
 +        // Octopus start - asynchronous world loading
 +        WorldCreator creator = prepared.creator();
@@ -410,11 +412,9 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
 +        WorldInfo worldInfo = new CraftWorldInfo(prepared.loadedWorldData().bukkitName(), CraftNamespacedKey.fromMinecraft(prepared.dimensionKey().identifier()), prepared.worldGenSettings().options().seed(), prepared.primaryLevelData().enabledFeatures(), creator.environment(), prepared.customStem().type().value(), prepared.customStem().generator(), prepared.registryAccess(), prepared.loadedWorldData().uuid());
 +        if (biomeProvider == null && prepared.chunkGenerator() != null) {
 +            biomeProvider = prepared.chunkGenerator().getDefaultBiomeProvider(worldInfo);
-         }
++        }
 +        // Octopus end - asynchronous world loading
- 
--        final SavedDataStorage savedDataStorage = new SavedDataStorage(this.console.storageSource.getDimensionPath(dimensionKey).resolve(LevelResource.DATA.id()), this.console.getFixerUpper(), registryAccess);
--        savedDataStorage.set(WorldGenSettings.TYPE, new WorldGenSettings(genSettingsFinal.options(), genSettingsFinal.dimensions()));
++
 +        // Octopus start - asynchronous world loading
 +        SavedDataStorage savedDataStorage = prepared.savedDataStorage();
 +        if (savedDataStorage == null) {
@@ -426,7 +426,7 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
              new PhantomSpawner(), new PatrolSpawner(), new CatSpawner(), new VillageSiege(), new WanderingTraderSpawner(savedDataStorage)
          );
  
--        ServerLevel serverLevel = new ServerLevel(
+-        final ServerLevel serverLevel = new ServerLevel(
 +        return new ServerLevel( // Octopus - asynchronous world loading
              this.console,
              Util.backgroundExecutor(),
@@ -434,14 +434,10 @@ index 3b34710e8aaf903bb442415cef15b14fe5a97f03..174b75a31e871e011db58caacbe40786
 -            genSettingsFinal,
 -            dimensionKey,
 -            customStem,
--            primaryLevelData.isDebugWorld(),
--            biomeZoomSeed,
 +            // Octopus start - asynchronous world loading
 +            prepared.worldGenSettings(),
 +            prepared.dimensionKey(),
 +            prepared.customStem(),
-+            prepared.primaryLevelData().isDebugWorld(),
-+            prepared.biomeZoomSeed(),
 +            // Octopus end - asynchronous world loading
              creator.environment() == Environment.NORMAL ? list : ImmutableList.of(),
              true,

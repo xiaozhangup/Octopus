@@ -11,10 +11,10 @@ Subject: [PATCH] optimize checkInsideBlocks calls
 License: LGPL-3.0-only (https://www.gnu.org/licenses/lgpl-3.0.html)
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 06b9e53b73f847f19f011e70e4a915971b0bcc05..1d0514bc98dffe9bc116a551911baac38128414e 100644
+index db316f131eb17d35770b3d7e19c2a86d370ffd81..d532f267ea3849cbdb3ae124f6ed92984ba94925 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1939,7 +1939,11 @@ public abstract class Entity
+@@ -1921,7 +1921,11 @@ public abstract class Entity
          final LongSet visitedBlocks,
          final int maxMovementIterations
      ) {
@@ -27,7 +27,7 @@ index 06b9e53b73f847f19f011e70e4a915971b0bcc05..1d0514bc98dffe9bc116a551911baac3
          boolean movedFar = from.distanceToSqr(to) > Mth.square(0.9999900000002526);
          boolean debugEntityBlockIntersections = this.level instanceof ServerLevel serverLevel
              && serverLevel.getServer().debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS);
-@@ -1958,24 +1962,42 @@ public abstract class Entity
+@@ -1940,25 +1944,42 @@ public abstract class Entity
                  }
  
                  iterations.set(iteration);
@@ -62,7 +62,8 @@ index 06b9e53b73f847f19f011e70e4a915971b0bcc05..1d0514bc98dffe9bc116a551911baac3
 +                    VoxelShape intersectShape = state.getEntityInsideCollisionShape(level, blockIntersection, this);
                      boolean insideBlock = intersectShape == Shapes.block()
                          || this.collidedWithShapeMovingFrom(from, to, intersectShape.move(new Vec3(blockIntersection)).toAabbs());
--                    boolean insideFluid = this.collidedWithFluid(state.getFluidState(), blockIntersection, from, to);
+-                    FluidState fluidState = state.getFluidState();
+-                    boolean insideFluid = this.collidedWithFluid(fluidState, blockIntersection, from, to);
 +                    final FluidState fluidState = state.getFluidState();
 +                    boolean insideFluid = !fluidState.isEmpty() && this.collidedWithFluid(fluidState, blockIntersection, from, to);
                      if ((insideBlock || insideFluid) && visitedBlocks.add(blockIntersection.asLong())) {
@@ -72,15 +73,15 @@ index 06b9e53b73f847f19f011e70e4a915971b0bcc05..1d0514bc98dffe9bc116a551911baac3
                                  effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
 -                                state.entityInside(this.level(), blockIntersection, this, effectCollector, isPrecise);
 +                                state.entityInside(level, blockIntersection, this, effectCollector, isPrecise);
-                                 this.onInsideBlock(state);
+                                 BooleanSupplier centerPassedThroughBlock = () -> intersectShape.clip(from, to, blockIntersection) != null;
+                                 this.onInsideBlock(state, centerPassedThroughBlock);
                              } catch (Throwable t) {
-                                 CrashReport report = CrashReport.forThrowable(t, "Colliding entity with block");
-@@ -1989,11 +2011,11 @@ public abstract class Entity
- 
+@@ -1974,11 +1995,11 @@ public abstract class Entity
                          if (insideFluid) {
                              effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
--                            state.getFluidState().entityInside(this.level(), blockIntersection, this, effectCollector);
-+                            state.getFluidState().entityInside(level, blockIntersection, this, effectCollector);
+                             this.fluidInteraction.visitedFluidDuringMovement(fluidState.getType());
+-                            fluidState.entityInside(this.level(), blockIntersection, this, effectCollector);
++                            fluidState.entityInside(level, blockIntersection, this, effectCollector);
                          }
  
                          if (debugEntityBlockIntersections) {
@@ -89,7 +90,7 @@ index 06b9e53b73f847f19f011e70e4a915971b0bcc05..1d0514bc98dffe9bc116a551911baac3
                          }
  
                          return true;
-@@ -2005,6 +2027,7 @@ public abstract class Entity
+@@ -1990,6 +2011,7 @@ public abstract class Entity
          );
          return iterations.get() + 1;
      }

@@ -20,7 +20,7 @@ Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>, co-autho
 Co-authored-by: MrlingXD <90316914+wling-art@users.noreply.github.com>
 
 diff --git a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
-index 85d80b3952a76b0ca7f67401a659cf35dd55b082..ddf8c374dd8ecdbb73408021186ace62957c0d1d 100644
+index 638f5cdd62c03edc6333e973a3875444dad8f8da..9f52b52745159111e2c8529609e4fb224174bd3e 100644
 --- a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
 +++ b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
 @@ -117,8 +117,13 @@ public final class PoiAccess {

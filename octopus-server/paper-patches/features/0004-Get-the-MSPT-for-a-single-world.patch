@@ -5,12 +5,12 @@ Subject: [PATCH] Get the MSPT for a single world
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 539dfba75547ce0777b7da14b1b96deeb7dec1f2..20f80073ffbf05b954c66e0d04471e42bbfb1ce5 100644
+index 2a4bb9258d9e73bdf361e012e4e85f6601dd3548..68bec60ae168e24f0e30f903cf59d1c6cc063bbb 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 @@ -218,6 +218,13 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+         this.voidDamageMinBuildHeightOffset = minBuildHeightOffset;
      }
-     // Paper end - void damage configuration
  
 +    // Octopus start - Get the MSPT for a single world
 +    @Override
@@ -19,6 +19,6 @@ index 539dfba75547ce0777b7da14b1b96deeb7dec1f2..20f80073ffbf05b954c66e0d04471e42
 +    }
 +    // Octopus end - Get the MSPT for a single world
 +
-     // Paper start - Provide fast information methods
      @Override
      public int getEntityCount() {
+         return this.world.getEntityCount();

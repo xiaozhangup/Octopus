@@ -5,10 +5,10 @@ Subject: [PATCH] Add Hamster local diagnostics
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index b1c26dfa8f89de97284e5115481adfe48056c2a1..181292c83d18c1b789cce90569e9e444816f4f9b 100644
+index bc252dfdb44d61e3cae60805cc3a09c28e86a36e..ae41c51a3b0157022e101341f17d12e41bb893c6 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1416,6 +1416,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1433,6 +1433,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  LOGGER.error("Exception stopping the server", t);
              } finally {
                  //this.onServerExit(); // Paper - Improved watchdog support; moved into stop
@@ -16,7 +16,7 @@ index b1c26dfa8f89de97284e5115481adfe48056c2a1..181292c83d18c1b789cce90569e9e444
              }
          }
      }
-@@ -1947,7 +1948,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1965,7 +1966,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              java.util.concurrent.Callable<Pair<ServerLevel, Throwable>> tickingFunction = () -> {
                  level.worldTaskQueueInstance.acquirePoller();
                  long tickStart = Util.getNanos(); // SparklyPaper - track world's MSPT
@@ -26,7 +26,7 @@ index b1c26dfa8f89de97284e5115481adfe48056c2a1..181292c83d18c1b789cce90569e9e444
                      level.tick(haveTime);
                  } catch (Throwable throwable) {
                      return Pair.of(level, throwable);
-@@ -1998,7 +2000,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2016,7 +2018,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  if (throwable != null) {
                      CrashReport report = CrashReport.forThrowable(throwable, "Exception ticking world");
                      result.getLeft().fillReportDetails(report);
@@ -37,22 +37,22 @@ index b1c26dfa8f89de97284e5115481adfe48056c2a1..181292c83d18c1b789cce90569e9e444
              } catch (InterruptedException | java.util.concurrent.ExecutionException e) {
                  e.printStackTrace();
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 68675926ee85f738b3693a76fc29b80b80c717ed..3d318ec7b972c1ada61d4576796eaa98a2198b03 100644
+index c5718a87ea53be98b2cae5e2d77d96067f277311..cfc5171259240238ae7697ef4ea980268fbf1229 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -236,6 +236,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -242,6 +242,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+         // Spigot start
+         this.setPlayerList(new DedicatedPlayerList(this, this.registries(), this.playerDataStorage));
          // Spigot end
-         // Paper start - initialize global and world-defaults configuration
-         this.paperConfigurations.initializeGlobalConfiguration(this.registryAccess());
 +        // Octopus start - Hamster
 +        var hamster = io.papermc.paper.configuration.GlobalConfiguration.get().hamster;
 +        me.xiaozhangup.octopus.hamster.HamsterRecorder.start(hamster.enabled, hamster.directory,
 +            hamster.retentionDays, hamster.maxDiskMib, this.server.getVersion());
 +        // Octopus end - Hamster
-         this.paperConfigurations.initializeWorldDefaultsConfiguration(this.registryAccess());
-         // Paper end - initialize global and world-defaults configuration
          this.server.spark.enableEarlyIfRequested(); // Paper - spark
-@@ -521,6 +526,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+         // Paper start - fix converting txt to json file; convert old users earlier after PlayerList creation but before file load/save
+         if (this.convertOldUsers()) {
+@@ -525,6 +530,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          }
  
          this.hasFullyShutdown = true; // Paper - Improved watchdog support

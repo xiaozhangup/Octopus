@@ -5,7 +5,7 @@ Subject: [PATCH] Optimise getEntities
 
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 5b7ed8e5067683143c99473a126e17baa531903c..4e62de956fb5624aa1d8e41b7ff07bdc6f9b4cde 100644
+index 86cf7bd1d56210b1fdf09a23121020210b571af7..92bdd8cc3407b6f7ca85460cf38cfb63c52fdc2f 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -531,6 +531,14 @@ public final class ChunkEntitySlices {

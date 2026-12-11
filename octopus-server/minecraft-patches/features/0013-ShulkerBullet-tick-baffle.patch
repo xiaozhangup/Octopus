@@ -5,10 +5,10 @@ Subject: [PATCH] ShulkerBullet tick baffle
 
 
 diff --git a/net/minecraft/world/entity/projectile/ShulkerBullet.java b/net/minecraft/world/entity/projectile/ShulkerBullet.java
-index 1b80fa0239ec0c23515639f2b58905eade80412d..4097b03fe685abf33cf455dfbb9a52c9ed41cd3f 100644
+index 40f40ff93a33ea313815e560bb532ee94145c4fe..ef199d8659262123c3ad309f067ad77e7ed8109b 100644
 --- a/net/minecraft/world/entity/projectile/ShulkerBullet.java
 +++ b/net/minecraft/world/entity/projectile/ShulkerBullet.java
-@@ -36,6 +36,10 @@ import org.jspecify.annotations.Nullable;
+@@ -35,6 +35,10 @@ import org.jspecify.annotations.Nullable;
  
  public class ShulkerBullet extends Projectile {
      private static final double SPEED = 0.15;
@@ -19,9 +19,9 @@ index 1b80fa0239ec0c23515639f2b58905eade80412d..4097b03fe685abf33cf455dfbb9a52c9
      private @Nullable EntityReference<Entity> finalTarget;
      public @Nullable Direction currentMoveDirection;
      public int flightSteps;
-@@ -221,9 +225,13 @@ public class ShulkerBullet extends Projectile {
-                     movement.add((this.targetDeltaX - movement.x) * 0.2, (this.targetDeltaY - movement.y) * 0.2, (this.targetDeltaZ - movement.z) * 0.2)
-                 );
+@@ -218,9 +222,13 @@ public class ShulkerBullet extends Projectile {
+                 Vec3 movement = this.getDeltaMovement();
+                 this.addDeltaMovement((this.targetDeltaX - movement.x) * 0.2, (this.targetDeltaY - movement.y) * 0.2, (this.targetDeltaZ - movement.z) * 0.2);
              }
 +        }
  
@@ -33,7 +33,7 @@ index 1b80fa0239ec0c23515639f2b58905eade80412d..4097b03fe685abf33cf455dfbb9a52c9
  
          Vec3 movement = this.getDeltaMovement();
          this.setPos(this.position().add(movement));
-@@ -262,6 +270,8 @@ public class ShulkerBullet extends Projectile {
+@@ -259,6 +267,8 @@ public class ShulkerBullet extends Projectile {
                  }
              }
          }

@@ -8,47 +8,63 @@ Co-authored-by: Taiyou06 <kaandindar21@gmail.com>
 Co-authored-by: hayanesuru <hayanesuru@outlook.jp>
 
 diff --git a/net/minecraft/world/entity/ai/ActivityData.java b/net/minecraft/world/entity/ai/ActivityData.java
-index c8185e32f7e4b2b4df959a571a7c4c80f5983986..cbb54e19819b04b6ee250b386d93876f3052383c 100644
+index ecf7b74fff74114bccf5c3d132871c0400481420..a95aeedad8722c9439840c192443b50b5a5c0820 100644
 --- a/net/minecraft/world/entity/ai/ActivityData.java
 +++ b/net/minecraft/world/entity/ai/ActivityData.java
-@@ -40,7 +40,7 @@ public record ActivityData<E extends LivingEntity>(
+@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+ import com.google.common.collect.ImmutableList.Builder;
+ import com.mojang.datafixers.util.Pair;
+-import java.util.HashSet;
+ import java.util.Set;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+@@ -40,7 +39,7 @@ public record ActivityData<E extends LivingEntity>(
      public static <E extends LivingEntity> ActivityData<E> create(
          final Activity activity, final ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> behaviorPriorityPairs
      ) {
--        return create(activity, behaviorPriorityPairs, ImmutableSet.of(), Sets.newHashSet());
+-        return create(activity, behaviorPriorityPairs, ImmutableSet.of(), new HashSet<>());
 +        return create(activity, behaviorPriorityPairs, ImmutableSet.of(), new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>()); // Leaf - Replace brain maps with optimized collection
      }
  
      public static <E extends LivingEntity> ActivityData<E> create(
-@@ -57,7 +57,7 @@ public record ActivityData<E extends LivingEntity>(
+@@ -57,7 +56,7 @@ public record ActivityData<E extends LivingEntity>(
          final ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> behaviorPriorityPairs,
          final Set<Pair<MemoryModuleType<?>, MemoryStatus>> conditions
      ) {
--        return create(activity, behaviorPriorityPairs, conditions, Sets.newHashSet());
+-        return create(activity, behaviorPriorityPairs, conditions, new HashSet<>());
 +        return create(activity, behaviorPriorityPairs, conditions, new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>()); // Leaf - Replace brain maps with optimized collection
      }
  
      public static <E extends LivingEntity> ActivityData<E> create(
 diff --git a/net/minecraft/world/entity/ai/Brain.java b/net/minecraft/world/entity/ai/Brain.java
-index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67fe6bcac75 100644
+index 79b92f81f97c99e30109cf67299b255b028f1e21..4abbf0dd70e3d13ee5a7a44a19d5f67fe6bcac75 100644
 --- a/net/minecraft/world/entity/ai/Brain.java
 +++ b/net/minecraft/world/entity/ai/Brain.java
-@@ -3,8 +3,6 @@ package net.minecraft.world.entity.ai;
- import com.google.common.annotations.VisibleForTesting;
- import com.google.common.collect.ImmutableList;
- import com.google.common.collect.ImmutableSet;
--import com.google.common.collect.Maps;
--import com.google.common.collect.Sets;
- import com.mojang.datafixers.util.Pair;
- import com.mojang.serialization.Codec;
+@@ -8,16 +8,11 @@ import com.mojang.serialization.Codec;
  import com.mojang.serialization.codecs.RecordCodecBuilder;
-@@ -37,14 +35,21 @@ import org.jspecify.annotations.Nullable;
+ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+ import java.util.Collection;
+-import java.util.HashMap;
+-import java.util.HashSet;
+-import java.util.LinkedHashMap;
+-import java.util.LinkedHashSet;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Objects;
+ import java.util.Optional;
+ import java.util.Set;
+-import java.util.TreeMap;
+ import java.util.Map.Entry;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.util.RandomSource;
+@@ -40,14 +35,21 @@ import org.jspecify.annotations.Nullable;
  
  public class Brain<E extends LivingEntity> {
      private static final int SCHEDULE_UPDATE_DELAY = 20;
--    private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = Maps.newHashMap();
--    private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
--    private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
+-    private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = new HashMap<>();
+-    private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = new LinkedHashMap<>();
+-    private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = new TreeMap<>();
 +    // Leaf start - Replace brain maps with optimized collection
 +    private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = new it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap<>();
 +    private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = new it.unimi.dsi.fastutil.objects.Reference2ReferenceArrayMap<>();
@@ -59,10 +75,10 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67f
 +    private Map<Activity, Set<BehaviorControl<? super E>>>[] availableBehaviorsByPriorityArray = EMPTY_MAP_ARRAY;
 +    private org.dreeam.leaf.util.map.BehaviorControlArraySet<? super E>[] activeBehaviors = EMPTY_BEHAVIOR_ARRAY;
      private @Nullable EnvironmentAttribute<Activity> schedule;
--    private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = Maps.newHashMap();
--    private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = Maps.newHashMap();
--    private Set<Activity> coreActivities = Sets.newHashSet();
--    private final Set<Activity> activeActivities = Sets.newHashSet();
+-    private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = new HashMap<>();
+-    private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = new HashMap<>();
+-    private Set<Activity> coreActivities = new HashSet<>();
+-    private final Set<Activity> activeActivities = new HashSet<>();
 +    private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = new org.dreeam.leaf.util.map.ActivityArrayMap<>(EMPTY_SET_ARRAY);
 +    private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = new org.dreeam.leaf.util.map.ActivityArrayMap<>(EMPTY_SET_ARRAY);
 +    private Set<Activity> coreActivities = Set.of();
@@ -71,7 +87,7 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67f
      private Activity defaultActivity = Activity.IDLE;
      private long lastScheduleUpdate = -9999L;
  
-@@ -99,6 +104,8 @@ public class Brain<E extends LivingEntity> {
+@@ -102,6 +104,8 @@ public class Brain<E extends LivingEntity> {
  
          this.setCoreActivities(ImmutableSet.of(Activity.CORE));
          this.useDefaultActivity();
@@ -80,7 +96,7 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67f
      }
  
      private void registerMemory(final MemoryModuleType<?> memoryType) {
-@@ -153,6 +160,8 @@ public class Brain<E extends LivingEntity> {
+@@ -156,6 +160,8 @@ public class Brain<E extends LivingEntity> {
  
      public void clearMemories() {
          this.memories.values().forEach(MemorySlot::clear);
@@ -89,12 +105,12 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67f
      }
  
      public <U> void eraseMemory(final MemoryModuleType<U> type) {
-@@ -367,15 +376,18 @@ public class Brain<E extends LivingEntity> {
+@@ -370,15 +376,18 @@ public class Brain<E extends LivingEntity> {
              }
  
              this.availableBehaviorsByPriority
--                .computeIfAbsent(pair.getFirst(), key -> Maps.newHashMap())
--                .computeIfAbsent(activity, key -> Sets.newLinkedHashSet())
+-                .computeIfAbsent(pair.getFirst(), key -> new HashMap<>())
+-                .computeIfAbsent(activity, key -> new LinkedHashSet<>())
 +                .computeIfAbsent(pair.getFirst(), integer -> new org.dreeam.leaf.util.map.ActivityArrayMap<>((Set<BehaviorControl<? super E>>[]) EMPTY_SET_ARRAY)) // Leaf - Replace brain maps with optimized collection
 +                .computeIfAbsent(activity, activity1 -> new org.dreeam.leaf.util.map.BehaviorControlArraySet<>()) // Leaf - Replace brain maps with optimized collection
                  .add(behavior);
@@ -110,7 +126,7 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..4abbf0dd70e3d13ee5a7a44a19d5f67f
      }
  
      public boolean isActive(final Activity activity) {
-@@ -402,34 +414,95 @@ public class Brain<E extends LivingEntity> {
+@@ -405,34 +414,95 @@ public class Brain<E extends LivingEntity> {
      public void stopAll(final ServerLevel level, final E body) {
          long timestamp = body.level().getGameTime();
  

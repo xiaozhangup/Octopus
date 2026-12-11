@@ -5,10 +5,10 @@ Subject: [PATCH] Rebrand to Octopus
 
 
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfo.java b/src/main/java/io/papermc/paper/ServerBuildInfo.java
-index 4e099b584c3435ba1ebce492011d35ae1ac0cdf8..6c428744c2045248725ee35f8bc2b5e04716c329 100644
+index 614b3d9f11b544379ec8facb8860d951d5a0ba3a..33ccbfeedd6945af4b335556d3b2c1f95955fd46 100644
 --- a/src/main/java/io/papermc/paper/ServerBuildInfo.java
 +++ b/src/main/java/io/papermc/paper/ServerBuildInfo.java
-@@ -16,6 +16,7 @@ public interface ServerBuildInfo {
+@@ -17,6 +17,7 @@ public interface ServerBuildInfo {
       * The brand id for Paper.
       */
      Key BRAND_PAPER_ID = Key.key("papermc", "paper");

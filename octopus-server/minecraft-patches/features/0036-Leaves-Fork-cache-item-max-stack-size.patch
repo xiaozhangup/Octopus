@@ -89,10 +89,10 @@ index 4b77109e8bc5eb1ad7da9ec5684e7d61b5358565..4e401400f34fc76e8b97671738870d47
 +    // Leaves end - cache item max stack size
  }
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index 003d5835f8dc71a3bc57994e5f6659829c7b65ca..92a665a868d40a94736a110cbeb68888ac660082 100644
+index c0a744ea42e305968b93b62a83ddb4e3e1d6fcaa..faac2128a35ba9dae46ab0469c48a0fb105da921 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -1307,6 +1307,13 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1313,6 +1313,13 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
          return this.getCount();
      }
  

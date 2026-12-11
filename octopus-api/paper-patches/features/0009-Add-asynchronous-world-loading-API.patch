@@ -5,10 +5,10 @@ Subject: [PATCH] Add asynchronous world loading API
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 122e66d21bf935595d2ca213f870fb9820d0e55a..0e675e3ddcf25af6a7673d1fd01eb8b959f09d8d 100644
+index 67f2a707849f5b270141ca0f5b0fdf759c841609..a9d9ceea53007286fc3019185c38e17132434bc3 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -828,6 +828,27 @@ public final class Bukkit {
+@@ -831,6 +831,27 @@ public final class Bukkit {
          return server.createWorld(creator);
      }
  
@@ -37,10 +37,10 @@ index 122e66d21bf935595d2ca213f870fb9820d0e55a..0e675e3ddcf25af6a7673d1fd01eb8b9
       * Unloads a world with the given name.
       * <p>
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 52c429e9ae91f2c154148ce1216640ada608245a..32c276ed69f6e9e87a454cf4a949d781a00f97a6 100644
+index 1651a1853761e8fd05cadf2b69774fba2969aa4d..7bfd456f8bb984895d032a4c1917c2c170cb0dce 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -750,6 +750,24 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -755,6 +755,24 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      @Nullable
      public World createWorld(@NotNull WorldCreator creator);
  

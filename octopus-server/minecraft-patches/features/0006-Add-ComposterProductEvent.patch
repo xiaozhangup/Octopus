@@ -5,10 +5,10 @@ Subject: [PATCH] Add ComposterProductEvent
 
 
 diff --git a/net/minecraft/world/level/block/ComposterBlock.java b/net/minecraft/world/level/block/ComposterBlock.java
-index c89b85391ab2b982b7a6f0f11f74599d5acbb0fa..fcbebcf5060b8a801da869718f14f288fa36dd3b 100644
+index 8656032e243515df3beb93a265d464449a4b7795..0e73ebef0a3194e5fce79636ea40bee3a540338d 100644
 --- a/net/minecraft/world/level/block/ComposterBlock.java
 +++ b/net/minecraft/world/level/block/ComposterBlock.java
-@@ -185,7 +185,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -184,7 +184,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
          // CraftBukkit end
          if (!level.isClientSide()) {
              Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(level.getRandom(), 0.7F);
@@ -21,7 +21,7 @@ index c89b85391ab2b982b7a6f0f11f74599d5acbb0fa..fcbebcf5060b8a801da869718f14f288
              entity.setDefaultPickUpDelay();
              level.addFreshEntity(entity);
          }
-@@ -278,11 +282,15 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -277,11 +281,15 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
      @Override
      public WorldlyContainer getContainer(final BlockState state, final LevelAccessor level, final BlockPos pos) {
          int contentLevel = state.getValue(LEVEL);
@@ -38,7 +38,7 @@ index c89b85391ab2b982b7a6f0f11f74599d5acbb0fa..fcbebcf5060b8a801da869718f14f288
      }
  
      public static class EmptyContainer extends SimpleContainer implements WorldlyContainer {
-@@ -388,9 +396,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -387,9 +395,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
              return false;
          }
  

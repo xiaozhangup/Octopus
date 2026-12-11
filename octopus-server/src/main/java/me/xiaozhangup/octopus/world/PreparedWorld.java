@@ -24,6 +24,5 @@ public record PreparedWorld(
     PaperWorldLoader.LoadedWorldData loadedWorldData,
     WorldGenSettings worldGenSettings,
     LevelStem customStem,
-    long biomeZoomSeed,
     @Nullable SavedDataStorage savedDataStorage
 ) {}

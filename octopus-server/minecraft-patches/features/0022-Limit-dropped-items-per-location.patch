@@ -5,10 +5,10 @@ Subject: [PATCH] Limit dropped items per location
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 08e01e4c42700a8bd71f75a39a1b4879973c1886..ca13c2d640ba8ed3105478c21fd6e3546370469b 100644
+index 12d1b5900bc2ab1a8cb149221a6b1ace3c9d885e..6081e1f43f3fe92ed3314722cf0fb8885d37b293 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -947,6 +947,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -946,6 +946,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                          }
                      }
                  );
@@ -17,7 +17,7 @@ index 08e01e4c42700a8bd71f75a39a1b4879973c1886..ca13c2d640ba8ed3105478c21fd6e354
              profiler.popPush("blockEntities");
              this.tickBlockEntities();
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index a1fa75b4a02187686f1bd18f409abd2e6cbe31be..1bd3a5f9f9067d5db1b151a5c15441b788200894 100644
+index 0bada2b92200141e5a01e738400e0a82af3ea4a3..807fb9faa48542e58fa8cd03e81353a6c57608b8 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -56,6 +56,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
@@ -73,10 +73,10 @@ index a1fa75b4a02187686f1bd18f409abd2e6cbe31be..1bd3a5f9f9067d5db1b151a5c15441b7
      }
  
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 21878bd770f6c0bc10dd0a67be5bd94d7e16f741..7fa823182c4e5de9b4e79cd468c1e28031ada07e 100644
+index a025afc68c447d114774b3b50625863f23532d0a..4b4200f62e9fa7f709530429224a50de7943d740 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -155,6 +155,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -152,6 +152,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      @Nullable
      public List<net.minecraft.world.entity.item.ItemEntity> captureDrops;
      public final it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<SpawnCategory> ticksPerSpawnCategory = new it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<>();

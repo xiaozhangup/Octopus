@@ -5,7 +5,7 @@ Subject: [PATCH] Add EntityPortalPreparedEvent
 
 
 diff --git a/net/minecraft/world/level/block/EndPortalBlock.java b/net/minecraft/world/level/block/EndPortalBlock.java
-index 23a3c9cd26666f909e5b512e276a2fcdcbc42c05..651bdedc55ac14dfc069e17030a7a8390160d717 100644
+index 3ead565b84576c190faa9e2644b1e695f2f83d81..8a01ccd22d742b144c6e51c2e8429fb50fa2b061 100644
 --- a/net/minecraft/world/level/block/EndPortalBlock.java
 +++ b/net/minecraft/world/level/block/EndPortalBlock.java
 @@ -76,6 +76,13 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
@@ -23,7 +23,7 @@ index 23a3c9cd26666f909e5b512e276a2fcdcbc42c05..651bdedc55ac14dfc069e17030a7a839
          boolean fromEnd = currentLevel.getTypeKey() == net.minecraft.world.level.dimension.LevelStem.END; // CraftBukkit - SPIGOT-6152: send back to main overworld in custom ends
          ResourceKey<Level> newDimension = fromEnd ? respawnData.dimension() : Level.END;
 diff --git a/net/minecraft/world/level/block/NetherPortalBlock.java b/net/minecraft/world/level/block/NetherPortalBlock.java
-index 28ab25af5929991622629f056f32b1184853cb24..1c3daefe8b208f13da463d7dd44011619ef89e92 100644
+index a28e336e35e5cb00c9e4e2e3b3452179819a65dc..726461677946560e7c2aafc91205842b58f1865b 100644
 --- a/net/minecraft/world/level/block/NetherPortalBlock.java
 +++ b/net/minecraft/world/level/block/NetherPortalBlock.java
 @@ -138,6 +138,13 @@ public class NetherPortalBlock extends Block implements Portal {

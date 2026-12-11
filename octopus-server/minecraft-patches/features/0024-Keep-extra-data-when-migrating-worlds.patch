@@ -5,13 +5,14 @@ Subject: [PATCH] Keep extra data when migrating worlds
 
 
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index aa7f2ba4d931f98ce15c52dc2b99f07504149582..e5fd2511405cf295ee1a79a1f211b6c628b9bfb5 100644
+index 032ccddc1faaf7e317142ef640e108433e0a689c..29e1caa600d3549adf6fc7edb037178b34d4142e 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
-@@ -110,6 +110,19 @@ public class Main {
-                 JvmProfiler.INSTANCE.start(Environment.SERVER);
+@@ -112,6 +112,20 @@ public class Main {
              }
  
+             io.papermc.paper.configuration.PaperConfigurationsInitializer.load(options); // Paper - load the early global config fields before anything that needs them
++
 +            // Octopus start - Keep extra data when migrating worlds
 +            if (options.has("convertWorldsOnly")) {
 +                Bootstrap.bootStrap();

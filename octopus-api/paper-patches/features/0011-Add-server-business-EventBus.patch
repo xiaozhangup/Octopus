@@ -5,10 +5,10 @@ Subject: [PATCH] Add server business EventBus
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 492e78541..53da1dfa2 100644
+index b1b4caea963b202a1a71d8417edfea5df011e2e5..d484a3bcce7d9c654e0bbd083244d108cc923331 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2880,6 +2880,14 @@ public final class Bukkit {
+@@ -2923,6 +2923,14 @@ public final class Bukkit {
          return server.getMobGoals();
      }
  
@@ -24,10 +24,10 @@ index 492e78541..53da1dfa2 100644
      /**
       * @see Server#registerEntityTicker(org.bukkit.plugin.Plugin, org.bukkit.entity.EntityType, long, java.util.function.Consumer)
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 4e7f2e4d5..029b8e6f0 100644
+index 475780b83030e688cca7794314e640fabb624aa8..fc53f991a626f99dbc1dc6096cb355253be99cd0 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2666,6 +2666,12 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2654,6 +2654,12 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      @NotNull
      com.destroystokyo.paper.entity.ai.MobGoals getMobGoals();
  

@@ -5,10 +5,10 @@ Subject: [PATCH] Custom PlayerDataStorage
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 549864ac47c1a6805403ee56fc110d09da2a01c3..86ffe66fa3f1970ac9c0724fdf71d22917bc7b32 100644
+index a4874a39e67f510477061039935002f9c862996d..2b32659f254b6a261bd93c0306666b4867757f22 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -2850,6 +2850,114 @@ public final class CraftServer implements Server {
+@@ -2742,6 +2742,114 @@ public final class CraftServer implements Server {
          return this.adventure$audiences;
      }
  
@@ -116,7 +116,7 @@ index 549864ac47c1a6805403ee56fc110d09da2a01c3..86ffe66fa3f1970ac9c0724fdf71d229
 +
 +    @Override
 +    public void clearMapCache(int mapId) {
-+        MinecraftServer.getServer().overworld().getDataStorage().clearMapDataCache(mapId);
++        MinecraftServer.getServer().mapDataCache.clear(mapId);
 +    }
 +    // Octopus end - Custom DataSource
 +

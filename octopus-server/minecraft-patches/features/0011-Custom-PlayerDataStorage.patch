@@ -4,11 +4,50 @@ Date: Wed, 31 Dec 2025 22:35:58 +0800
 Subject: [PATCH] Custom PlayerDataStorage
 
 
+diff --git a/io/papermc/paper/world/MapDataCache.java b/io/papermc/paper/world/MapDataCache.java
+index 513c39c82909a1ca8ec23b4d2a8d10ae8e083b5b..ffe1df82e1ae17f06078c509331891955a378190 100644
+--- a/io/papermc/paper/world/MapDataCache.java
++++ b/io/papermc/paper/world/MapDataCache.java
+@@ -168,13 +168,28 @@ public final class MapDataCache {
+     }
+ 
+     private void unload(final int id, final LoadedMap map) {
+-        // Make the map available to load again before it is no longer loaded
+-        if (map.data != null) {
+-            this.unloaded.put(id, new UnloadedMap(id, map.data, this.collectedMaps));
+-        }
+-        this.storage().cache.remove(MapItemSavedData.type(new MapId(id)), Optional.ofNullable(map.data));
+-        this.loaded.remove(id, map);
++        // Octopus - serialize unload and explicit invalidation for the same map.
++        this.loaded.computeIfPresent(id, (key, current) -> {
++            if (current != map) {
++                return current;
++            }
++            if (map.data != null) {
++                this.unloaded.put(key, new UnloadedMap(key, map.data, this.collectedMaps));
++            }
++            this.storage().cache.remove(MapItemSavedData.type(new MapId(key)), Optional.ofNullable(map.data));
++            return null;
++        });
++    }
++
++    // Octopus start - Custom DataSource
++    public void clear(final int id) {
++        this.loaded.compute(id, (key, current) -> {
++            this.unloaded.remove(key);
++            this.storage().clearMapDataCache(key);
++            return null;
++        });
+     }
++    // Octopus end - Custom DataSource
+ 
+     private void forgetCollectedMaps() {
+         Reference<? extends MapItemSavedData> collected;
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index a53cda44559ba392d2c557d4eb2f56a880debf3a..e95d1e98442d0c25f85edd8d8489767d28bda279 100644
+index bf9560d592731d58f75b5ffe6d35ddceb42d3d28..620e04370f2dfa014c79db1e305cf3a2238d526c 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -226,6 +226,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -229,6 +229,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      private Consumer<ProfileResults> onMetricsRecordingStopped = results -> this.stopRecordingMetrics();
      private Consumer<Path> onMetricsRecordingFinished = ignored -> {};
      private boolean willStartRecordingMetrics;
@@ -20,31 +59,31 @@ index a53cda44559ba392d2c557d4eb2f56a880debf3a..e95d1e98442d0c25f85edd8d8489767d
      private MinecraftServer.@Nullable TimeProfiler debugCommandProfiler;
      private boolean debugCommandProfilerDelayStart;
      private ServerConnectionListener connection;
-@@ -1601,6 +1606,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1608,6 +1613,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  // Paper end - avoid issues with certain tasks not processing during sleep
                  this.server.spark.executeMainThreadTasks(); // Paper - spark
                  this.tickConnection();
 +                // Octopus start - Custom DataSource
-+                this.overworld().getDataStorage().flushPendingMapDataSaves();
++                this.getDataStorage().flushPendingMapDataSaves();
 +                // Octopus end - Custom DataSource
                  this.server.spark.tickEnd(((double)(System.nanoTime() - this.currentTickStart) / 1000000D)); // Paper - spark
                  return;
              }
-@@ -1649,6 +1657,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1656,6 +1664,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          long endTime = System.nanoTime();
          long remaining = this.nextTickTimeNanos - endTime;
          new com.destroystokyo.paper.event.server.ServerTickEndEvent(this.tickCount, ((double)(endTime - this.currentTickStart) / 1000000D), remaining).callEvent();
 +        // Octopus start - Custom DataSource
-+        this.overworld().getDataStorage().flushPendingMapDataSaves();
++        this.getDataStorage().flushPendingMapDataSaves();
 +        // Octopus end - Custom DataSource
          // Paper end - Server Tick Events
          this.server.spark.tickEnd(((double)(endTime - this.currentTickStart) / 1000000D)); // Paper - spark
          profiler.push("tallying");
 diff --git a/net/minecraft/server/PlayerAdvancements.java b/net/minecraft/server/PlayerAdvancements.java
-index e70701663abd6f19a506690167d80f0dceab8000..079787d719dcb1a5b2277e787c6ce242bc1c9dae 100644
+index 50d7dfbc7865a4a55ef1b2bad58e33189f92b0c1..925dbb558514d6a7ba1fa4a82aaf35e9dbffbb23 100644
 --- a/net/minecraft/server/PlayerAdvancements.java
 +++ b/net/minecraft/server/PlayerAdvancements.java
-@@ -111,6 +111,17 @@ public class PlayerAdvancements {
+@@ -110,6 +110,17 @@ public class PlayerAdvancements {
      }
  
      private void load(final ServerAdvancementManager manager) {
@@ -62,7 +101,7 @@ index e70701663abd6f19a506690167d80f0dceab8000..079787d719dcb1a5b2277e787c6ce242
          if (Files.isRegularFile(this.playerSavePath)) {
              try (Reader reader = Files.newBufferedReader(this.playerSavePath, StandardCharsets.UTF_8)) {
                  JsonElement json = StrictJsonParser.parse(reader);
-@@ -132,6 +143,10 @@ public class PlayerAdvancements {
+@@ -131,6 +142,10 @@ public class PlayerAdvancements {
          JsonElement json = this.codec.encodeStart(JsonOps.INSTANCE, this.asData()).getOrThrow();
  
          try {
@@ -74,10 +113,10 @@ index e70701663abd6f19a506690167d80f0dceab8000..079787d719dcb1a5b2277e787c6ce242
  
              try (Writer outputWriter = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index a28991cfe2540106682b3def399b55fb4321a9ec..8f96c883cb2c41c3d154f4cb41d7021b53416dbd 100644
+index 218ffde2b3cfc28c31890af10304f752a3ebf34d..4299db265c1b78611646fe31dd793cd6b65ee61e 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1178,7 +1178,7 @@ public abstract class PlayerList {
+@@ -1187,7 +1187,7 @@ public abstract class PlayerList {
      }
      public ServerStatsCounter getPlayerStats(final GameProfile gameProfile) {
              Path targetFile = this.locateStatsFile(gameProfile);
@@ -87,7 +126,7 @@ index a28991cfe2540106682b3def399b55fb4321a9ec..8f96c883cb2c41c3d154f4cb41d7021b
      // CraftBukkit end
  
 diff --git a/net/minecraft/stats/ServerStatsCounter.java b/net/minecraft/stats/ServerStatsCounter.java
-index f5beb001b938072e78c0ead7e0ad0499784ed1cf..f38c2cbdd94874d5d366d57ba26e1e70126b1f3a 100644
+index b4bd2e3bbbcafcfdd4a7f3633910a4192f7b07ff..a776c8641891d1fe95c70ad72a2db3a6ced5f6c6 100644
 --- a/net/minecraft/stats/ServerStatsCounter.java
 +++ b/net/minecraft/stats/ServerStatsCounter.java
 @@ -49,8 +49,10 @@ public class ServerStatsCounter extends StatsCounter {
@@ -96,7 +135,7 @@ index f5beb001b938072e78c0ead7e0ad0499784ed1cf..f38c2cbdd94874d5d366d57ba26e1e70
          }, map -> map.entrySet().stream().collect(Collectors.groupingBy(entry -> entry.getKey().getType(), Util.toMap())));
 +    private final MinecraftServer server;
      private final Path file;
-     private final Set<Stat<?>> dirty = Sets.newHashSet();
+     private final Set<Stat<?>> dirty = new HashSet<>();
 +    private final String uuid;
  
      private static <T> Codec<Map<Stat<?>, Integer>> createTypedStatsCodec(final StatType<T> type) {
@@ -123,9 +162,9 @@ index f5beb001b938072e78c0ead7e0ad0499784ed1cf..f38c2cbdd94874d5d366d57ba26e1e70
              try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                  JsonElement element = StrictJsonParser.parse(reader);
                  this.parse(server.getFixerUpper(), element);
-@@ -91,6 +103,10 @@ public class ServerStatsCounter extends StatsCounter {
+@@ -90,6 +102,10 @@ public class ServerStatsCounter extends StatsCounter {
      public void save() {
-         if (org.spigotmc.SpigotConfig.disableStatSaving) return; // Spigot
+         if (io.papermc.paper.configuration.GlobalConfiguration.get().stats.disableSaving) return; // Spigot
          try {
 +            if (server.statsSource != null) {
 +                server.statsSource.save(GSON.toJson(this.toJson()), this.uuid);
@@ -152,10 +191,10 @@ index 6b3ce2ded53a7ea46cf7f0cb49043a022f6d9ee7..eacc782661ce549fb7bf7c4de7a20fb0
          this.setDirty();
          return id;
 diff --git a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-index 1c8b9c0a1f615dedca9028379a1d8f60e9c39947..cbe3340708b6d97af8df7b795e60e204ed4c8ba8 100644
+index c826bac8fe147492dd7536d84bfb6694921a5281..89f47de70da1b14d1dbcf754838225600aaeaccb 100644
 --- a/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
 +++ b/net/minecraft/world/level/saveddata/maps/MapItemSavedData.java
-@@ -746,4 +746,15 @@ public class MapItemSavedData extends SavedData {
+@@ -890,4 +890,15 @@ public class MapItemSavedData extends SavedData {
          };
      }
      // Paper end - store target world by uuid in addition to dimension
@@ -165,14 +204,14 @@ index 1c8b9c0a1f615dedca9028379a1d8f60e9c39947..cbe3340708b6d97af8df7b795e60e204
 +    public void setDirty() {
 +        super.setDirty();
 +        net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
-+        if (server.worldMapSource != null) {
-+            server.overworld().getDataStorage().queueMapDataSave(this.id, this);
++        if (this.id != null && server != null && server.worldMapSource != null) {
++            server.getDataStorage().queueMapDataSave(this.id, this);
 +        }
 +    }
 +    // Octopus end - Custom DataSource
  }
 diff --git a/net/minecraft/world/level/storage/PlayerDataStorage.java b/net/minecraft/world/level/storage/PlayerDataStorage.java
-index 142a34eb046c87f16b73023c83218d8752922fbe..b8a0f16d508dd38ec6e3177cb60635010473c64a 100644
+index 90a4ec046c527453006479017f2ae3f5802111b2..579385e9313a9ad8099a1f42938f379c70e9cde7 100644
 --- a/net/minecraft/world/level/storage/PlayerDataStorage.java
 +++ b/net/minecraft/world/level/storage/PlayerDataStorage.java
 @@ -24,6 +24,14 @@ public class PlayerDataStorage {
@@ -231,10 +270,10 @@ index 142a34eb046c87f16b73023c83218d8752922fbe..b8a0f16d508dd38ec6e3177cb6063501
          if (optTag.isEmpty()) {
              this.backup(nameAndId, ".dat");
 diff --git a/net/minecraft/world/level/storage/SavedDataStorage.java b/net/minecraft/world/level/storage/SavedDataStorage.java
-index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807e5749eb9 100644
+index f902698992ccf49b7b45cfe875b5bf905d68001a..37cccf0c175496617f52b0ac8eeed01e99c32d3d 100644
 --- a/net/minecraft/world/level/storage/SavedDataStorage.java
 +++ b/net/minecraft/world/level/storage/SavedDataStorage.java
-@@ -46,6 +46,9 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -47,6 +47,9 @@ public class SavedDataStorage implements AutoCloseable {
      private final Path dataFolder;
      private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
      private boolean closed;
@@ -242,9 +281,9 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
 +    private final it.unimi.dsi.fastutil.ints.Int2ObjectMap<net.minecraft.world.level.saveddata.maps.MapItemSavedData> pendingMapDataSaves = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
 +    // Octopus end - Custom DataSource
  
-     public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderLookup.Provider registries) {
+     public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderGetter.Provider registries) {
          this.fixerUpper = fixerUpper;
-@@ -85,6 +88,27 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -86,6 +89,27 @@ public class SavedDataStorage implements AutoCloseable {
  
      private <T extends SavedData> @Nullable T readSavedData(final SavedDataType<T> type) {
          try {
@@ -272,7 +311,7 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
              Path file = this.getDataFile(type.id());
              if (Files.exists(file)) {
                  CompoundTag tag = this.readTagFromDisk(file, type.dataFixType(), SharedConstants.getCurrentVersion().dataVersion().version());
-@@ -148,6 +172,9 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -149,6 +173,9 @@ public class SavedDataStorage implements AutoCloseable {
              throw new IllegalStateException("Trying to schedule save when SavedDataStorage is already closed");
          }
  
@@ -282,7 +321,7 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
          Map<SavedDataType<?>, CompoundTag> tagsToSave = this.collectDirtyTagsToSave();
          if (tagsToSave.isEmpty()) {
              return CompletableFuture.completedFuture(null);
-@@ -204,6 +231,21 @@ public class SavedDataStorage implements AutoCloseable {
+@@ -205,6 +232,21 @@ public class SavedDataStorage implements AutoCloseable {
      }
  
      private void tryWrite(final SavedDataType<?> type, final CompoundTag tag) {
@@ -304,30 +343,26 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
          Path path = this.getDataFile(type.id());
  
          try {
-@@ -214,6 +256,70 @@ public class SavedDataStorage implements AutoCloseable {
-         }
+@@ -221,6 +263,69 @@ public class SavedDataStorage implements AutoCloseable {
      }
+     // Paper end - Unload unused map data
  
 +    // Octopus start - Custom DataSource
 +    public void queueMapDataSave(final net.minecraft.world.level.saveddata.maps.MapId mapId, final net.minecraft.world.level.saveddata.maps.MapItemSavedData mapData) {
-+        this.pendingMapDataSaves.put(mapId.id(), mapData);
++        synchronized (this.pendingMapDataSaves) {
++            this.pendingMapDataSaves.put(mapId.id(), mapData);
++        }
 +    }
 +
 +    public void flushPendingMapDataSaves() {
-+        if (this.pendingMapDataSaves.isEmpty()) {
-+            return;
-+        }
-+        net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
-+        if (server != null) {
-+            me.xiaozhangup.octopus.WorldMapDataSource mapSource = server.worldMapSource;
-+            if (mapSource == null) {
-+                this.pendingMapDataSaves.clear();
++        final it.unimi.dsi.fastutil.ints.Int2ObjectMap<net.minecraft.world.level.saveddata.maps.MapItemSavedData> pending;
++        synchronized (this.pendingMapDataSaves) {
++            if (this.pendingMapDataSaves.isEmpty()) {
 +                return;
 +            }
++            pending = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>(this.pendingMapDataSaves);
++            this.pendingMapDataSaves.clear();
 +        }
-+
-+        it.unimi.dsi.fastutil.ints.Int2ObjectMap<net.minecraft.world.level.saveddata.maps.MapItemSavedData> pending = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>(this.pendingMapDataSaves);
-+        this.pendingMapDataSaves.clear();
 +        for (it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<net.minecraft.world.level.saveddata.maps.MapItemSavedData> entry : pending.int2ObjectEntrySet()) {
 +            this.saveMapDataImmediately(new net.minecraft.world.level.saveddata.maps.MapId(entry.getIntKey()), entry.getValue());
 +        }
@@ -335,7 +370,7 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
 +
 +    public void saveMapDataImmediately(final net.minecraft.world.level.saveddata.maps.MapId mapId, final net.minecraft.world.level.saveddata.maps.MapItemSavedData mapData) {
 +        net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
-+        if (server != null) {
++        if (server == null) {
 +            return;
 +        }
 +        me.xiaozhangup.octopus.WorldMapDataSource mapSource = server.worldMapSource;
@@ -349,12 +384,15 @@ index d2a379b55467af19d9c7915e6964f97ca7ea264f..0d91c7124b85f630f92948c418c2c807
 +        try {
 +            mapSource.saveMapData(mapId.id(), tag);
 +        } catch (Exception e) {
++            mapData.setDirty(true);
 +            LOGGER.error("Could not save map data to custom data source: {}", mapId, e);
 +        }
 +    }
 +
 +    public void clearMapDataCache(final int mapId) {
-+        this.pendingMapDataSaves.remove(mapId);
++        synchronized (this.pendingMapDataSaves) {
++            this.pendingMapDataSaves.remove(mapId);
++        }
 +        this.cache.remove(net.minecraft.world.level.saveddata.maps.MapItemSavedData.type(new net.minecraft.world.level.saveddata.maps.MapId(mapId)));
 +    }
 +

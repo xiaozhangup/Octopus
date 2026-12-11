@@ -5,10 +5,10 @@ Subject: [PATCH] Add entity tick callback API
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 181292c83d18c1b789cce90569e9e444816f4f9b..218847bbaf171480fc9df95f787f0054d2443142 100644
+index ae41c51a3b0157022e101341f17d12e41bb893c6..cd23dc9b70a6dfd6f4b9de594cecbc5fb4f3dc94 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1889,6 +1889,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1907,6 +1907,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      protected void tickChildren(final BooleanSupplier haveTime) {
          ProfilerFiller profiler = Profiler.get();
          this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
@@ -17,10 +17,10 @@ index 181292c83d18c1b789cce90569e9e444816f4f9b..218847bbaf171480fc9df95f787f0054
          // Paper start - optimise Folia entity scheduler
          ((io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler)org.bukkit.Bukkit.getGlobalRegionScheduler()).tick();
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 565dfe67bbb5a7dbb2459c7308caab019fd904b1..c367114f4e5d9b59070f315eed61d25d28c49777 100644
+index 2182c7e557ccbdd076e7b2d3ebdf9dec38d5baae..08f09130085a18ff2d82f0badd6b00ffd8598151 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1447,6 +1447,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1448,6 +1448,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          entity.tick();
          entity.postTick(); // CraftBukkit
          } else {entity.inactiveTick();} // Paper - EAR 2
@@ -28,7 +28,7 @@ index 565dfe67bbb5a7dbb2459c7308caab019fd904b1..c367114f4e5d9b59070f315eed61d25d
          profiler.pop();
          } finally { if (levelChunk != null) levelChunk.getChunkHot().stopTickingAndCount(); } // KioCG
  
-@@ -1483,6 +1484,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1484,6 +1485,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  vehicle.positionRider(entity);
              }
              // Paper end - EAR 2

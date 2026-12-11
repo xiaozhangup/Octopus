@@ -5,10 +5,10 @@ Subject: [PATCH] Parallel world ticking
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 562119e379938476206e71e4ab23ce85bbabb0ff..539dfba75547ce0777b7da14b1b96deeb7dec1f2 100644
+index 530e062171c4b3f67bca973ee98670c3e852d90b..2a4bb9258d9e73bdf361e012e4e85f6601dd3548 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -2062,4 +2062,24 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -2091,4 +2091,24 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          return POINTERS_SUPPLIER.view(this);
      }
      // Paper end
@@ -34,10 +34,10 @@ index 562119e379938476206e71e4ab23ce85bbabb0ff..539dfba75547ce0777b7da14b1b96dee
 +    }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 0ab39922e53ebeb044958f99b7f0f06391d78d31..3951468107ef897f454d2b082fcde1a3a79f0e70 100644
+index dd8a127ce7cb97c7f6aab6b9077d8d0bc03431f2..00332161780897ba451e3b5fbc25203219bd5d97 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-@@ -532,8 +532,8 @@ public class CraftBlock implements Block {
+@@ -534,8 +534,8 @@ public class CraftBlock implements Block {
              capturedBlockStates = new ArrayList<>(world.capturedBlockStates.values());
              world.capturedBlockStates.clear();
  
