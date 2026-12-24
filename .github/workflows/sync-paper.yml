@@ -1,0 +1,128 @@
+name: Sync Paper
+
+on:
+  schedule:
+    # 12:17 Asia/Shanghai. Count elapsed days so month boundaries don't reset the interval.
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-paper
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.run_attempt == 1 && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    outputs:
+      paper: ${{ steps.upstream.outputs.paper }}
+    steps:
+      - name: Check the five-day interval
+        id: interval
+        run: |
+          start=$(date -u -d 2026-12-24 +%s)
+          days=$(( ($(date -u +%s) - start) / 86400 ))
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || (( days % 5 == 0 )); then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.interval.outputs.due == 'true'
+        with:
+          persist-credentials: false
+
+      - name: Find a newer Paper revision for the current Minecraft version
+        id: upstream
+        if: steps.interval.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version=$(sed -n 's/^mcVersion=//p' gradle.properties)
+          current=$(sed -n 's/^paperRef=//p' gradle.properties)
+          refs=$(git ls-remote --heads https://github.com/PaperMC/Paper.git "refs/heads/ver/$version" refs/heads/main)
+          paper=$(awk -v branch="refs/heads/ver/$version" '$2 == branch {print $1}' <<< "$refs")
+          if [[ -z "$paper" ]]; then
+            paper=$(awk '$2 == "refs/heads/main" {print $1}' <<< "$refs")
+          fi
+          [[ "$paper" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$paper" == "$current" ]]; then
+            echo "Already up to date with Paper $version ($paper)."
+            exit 0
+          fi
+
+          config=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/PaperMC/Paper/contents/gradle.properties?ref=$paper")
+          if ! grep -Fxq "mcVersion=$version" <<< "$config" || ! grep -Fxq 'updatingMinecraft=false' <<< "$config"; then
+            echo "No compatible Paper update for Minecraft $version."
+            exit 0
+          fi
+          status=$(gh api "repos/PaperMC/Paper/compare/$current...$paper?per_page=1" --jq .status)
+          if [[ "$status" != ahead ]]; then
+            echo "::error::Paper history is $status relative to $current."
+            exit 1
+          fi
+          echo "Updating Paper $version from $current to $paper."
+          echo "paper=$paper" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.paper != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 25
+      - name: Refresh and replay Octopus patches
+        env:
+          PAPER_REF: ${{ needs.check.outputs.paper }}
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          sed -i "s/^paperRef=.*/paperRef=$PAPER_REF/" gradle.properties
+          ./gradlew applyAllPatches --stacktrace
+          ./gradlew rebuildPaperSingleFilePatches rebuildPaperApiFeaturePatches --stacktrace
+          ./gradlew :octopus-server:rebuildMinecraftFeaturePatches :octopus-server:rebuildPaperServerFeaturePatches --stacktrace
+          ./gradlew applyAllPatches --stacktrace
+      - name: Test and build Paperclip
+        run: ./gradlew test :octopus-server:scanJarForBadCalls createPaperclipJar --stacktrace
+      - name: Export refreshed patches
+        run: |
+          git add -A -- 'octopus-api/*.patch' 'octopus-server/*.patch'
+          git diff HEAD --binary -- 'octopus-api/*.patch' 'octopus-server/*.patch' > "$RUNNER_TEMP/patches.diff"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: refreshed-patches
+          path: ${{ runner.temp }}/patches.diff
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: refreshed-patches
+          path: ${{ runner.temp }}
+      - name: Commit and push the validated update
+        env:
+          PAPER_REF: ${{ needs.check.outputs.paper }}
+        run: |
+          git apply --allow-empty --index --include='octopus-api/*.patch' --include='octopus-server/*.patch' "$RUNNER_TEMP/patches.diff"
+          sed -i "s/^paperRef=.*/paperRef=$PAPER_REF/" gradle.properties
+          git add gradle.properties
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Paper upstream to ${PAPER_REF:0:10}"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
