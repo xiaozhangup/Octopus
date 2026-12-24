@@ -5,10 +5,10 @@ Subject: [PATCH] Add Hamster local diagnostics
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index bc252dfdb44d61e3cae60805cc3a09c28e86a36e..ae41c51a3b0157022e101341f17d12e41bb893c6 100644
+index 86d1ee23d2ec188af7f0d8a1b4c9ee4fe7a2e2fa..63cc29f396ca66d73a76a8a1bda2108942f321bf 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1433,6 +1433,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1434,6 +1434,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  LOGGER.error("Exception stopping the server", t);
              } finally {
                  //this.onServerExit(); // Paper - Improved watchdog support; moved into stop
@@ -16,7 +16,7 @@ index bc252dfdb44d61e3cae60805cc3a09c28e86a36e..ae41c51a3b0157022e101341f17d12e4
              }
          }
      }
-@@ -1965,7 +1966,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1966,7 +1967,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              java.util.concurrent.Callable<Pair<ServerLevel, Throwable>> tickingFunction = () -> {
                  level.worldTaskQueueInstance.acquirePoller();
                  long tickStart = Util.getNanos(); // SparklyPaper - track world's MSPT
@@ -26,7 +26,7 @@ index bc252dfdb44d61e3cae60805cc3a09c28e86a36e..ae41c51a3b0157022e101341f17d12e4
                      level.tick(haveTime);
                  } catch (Throwable throwable) {
                      return Pair.of(level, throwable);
-@@ -2016,7 +2018,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -2017,7 +2019,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  if (throwable != null) {
                      CrashReport report = CrashReport.forThrowable(throwable, "Exception ticking world");
                      result.getLeft().fillReportDetails(report);
@@ -37,7 +37,7 @@ index bc252dfdb44d61e3cae60805cc3a09c28e86a36e..ae41c51a3b0157022e101341f17d12e4
              } catch (InterruptedException | java.util.concurrent.ExecutionException e) {
                  e.printStackTrace();
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index c5718a87ea53be98b2cae5e2d77d96067f277311..cfc5171259240238ae7697ef4ea980268fbf1229 100644
+index 3e67e8bee7f238be6e029e95556969fecc8ad703..951af2c4cb72be9d9151e575d4314c4f56a00817 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
 @@ -242,6 +242,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
@@ -52,7 +52,7 @@ index c5718a87ea53be98b2cae5e2d77d96067f277311..cfc5171259240238ae7697ef4ea98026
          this.server.spark.enableEarlyIfRequested(); // Paper - spark
          // Paper start - fix converting txt to json file; convert old users earlier after PlayerList creation but before file load/save
          if (this.convertOldUsers()) {
-@@ -525,6 +530,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -533,6 +538,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
          }
  
          this.hasFullyShutdown = true; // Paper - Improved watchdog support

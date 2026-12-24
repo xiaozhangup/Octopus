@@ -5,10 +5,10 @@ Subject: [PATCH] Throttle failed spawn attempts
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index 2ddeb206e29f029f011349c42dfd25a7791c2eb6..831abe4ed8a74af658e3d0a5102f4a3a807f2775 100644
+index 7ccd99800c2655f0c235c663e0938524fde9c0d6..7bebab5927eae7700984601c4c9f4656b87b3fff 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -334,6 +334,17 @@ public class WorldConfiguration extends ConfigurationPart {
+@@ -377,6 +377,17 @@ public class WorldConfiguration extends ConfigurationPart {
                  map.put(MobCategory.AMBIENT, 1);
              });
  

@@ -5,7 +5,7 @@ Subject: [PATCH] KioCG Chunk API
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
-index f8254b3ec264f2ece70a2635823493b90fb45ad8..ac8c1cd45094120152d04100c86381e4df117653 100644
+index 299dfa8b75f9029bf899fc67f9ec495709c521d0..5a6985176702fc7663cbee8ccccd21bb20c0726a 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
 @@ -406,4 +406,12 @@ public class CraftChunk implements Chunk {
@@ -22,10 +22,10 @@ index f8254b3ec264f2ece70a2635823493b90fb45ad8..ac8c1cd45094120152d04100c86381e4
 +    // KioCG end
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index b40acb6ed0233d85758e88daf79d1575b386916c..009c1ab8dadcb546121190eec410cdc3b8e56738 100644
+index e469576042127a98d233d19dc608eddcc12f63f0..549b58e5e5efac24d729e2fa48a5e63596993aee 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -3325,6 +3325,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3320,6 +3320,11 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
          return this.getHandle().connection.playerGameConnection;
      }
  

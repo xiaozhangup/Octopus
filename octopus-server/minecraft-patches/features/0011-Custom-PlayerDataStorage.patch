@@ -44,7 +44,7 @@ index 513c39c82909a1ca8ec23b4d2a8d10ae8e083b5b..ffe1df82e1ae17f06078c50933189195
      private void forgetCollectedMaps() {
          Reference<? extends MapItemSavedData> collected;
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index bf9560d592731d58f75b5ffe6d35ddceb42d3d28..620e04370f2dfa014c79db1e305cf3a2238d526c 100644
+index bf0604e8ef0258fe123a0ff13edc65d304fd7d7c..0c286e8e952e2d15b66f7ab15b9382c9337671d5 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -229,6 +229,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
@@ -59,7 +59,7 @@ index bf9560d592731d58f75b5ffe6d35ddceb42d3d28..620e04370f2dfa014c79db1e305cf3a2
      private MinecraftServer.@Nullable TimeProfiler debugCommandProfiler;
      private boolean debugCommandProfilerDelayStart;
      private ServerConnectionListener connection;
-@@ -1608,6 +1613,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1609,6 +1614,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  // Paper end - avoid issues with certain tasks not processing during sleep
                  this.server.spark.executeMainThreadTasks(); // Paper - spark
                  this.tickConnection();
@@ -69,7 +69,7 @@ index bf9560d592731d58f75b5ffe6d35ddceb42d3d28..620e04370f2dfa014c79db1e305cf3a2
                  this.server.spark.tickEnd(((double)(System.nanoTime() - this.currentTickStart) / 1000000D)); // Paper - spark
                  return;
              }
-@@ -1656,6 +1664,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1657,6 +1665,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          long endTime = System.nanoTime();
          long remaining = this.nextTickTimeNanos - endTime;
          new com.destroystokyo.paper.event.server.ServerTickEndEvent(this.tickCount, ((double)(endTime - this.currentTickStart) / 1000000D), remaining).callEvent();
@@ -113,10 +113,10 @@ index 50d7dfbc7865a4a55ef1b2bad58e33189f92b0c1..925dbb558514d6a7ba1fa4a82aaf35e9
  
              try (Writer outputWriter = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 218ffde2b3cfc28c31890af10304f752a3ebf34d..4299db265c1b78611646fe31dd793cd6b65ee61e 100644
+index 581afa121c1118c80ecd9ec5beb368b8576844f4..5c9de646909d9f58c07d07026338d5248625a8e5 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1187,7 +1187,7 @@ public abstract class PlayerList {
+@@ -1189,7 +1189,7 @@ public abstract class PlayerList {
      }
      public ServerStatsCounter getPlayerStats(final GameProfile gameProfile) {
              Path targetFile = this.locateStatsFile(gameProfile);

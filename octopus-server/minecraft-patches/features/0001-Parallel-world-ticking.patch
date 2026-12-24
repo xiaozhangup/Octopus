@@ -76,7 +76,7 @@ index be7eacfbcf94dff3b0a92fa58a9b6908e7692e03..cf2b48ca5b326acb777afcf83559699b
          // Paper end
          // CraftBukkit start
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index db27068d4284a63ba7b2072e22e9fc15f45f8556..e6ff1a0883db27d02a0b49c49871c00df9919b3f 100644
+index 1ffc409a1cbbee3379ebb1193f84b6187df1f5d1..399ede883e978612c6b68f556d3413e02420c4a8 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
 @@ -1,5 +1,9 @@
@@ -105,7 +105,7 @@ index db27068d4284a63ba7b2072e22e9fc15f45f8556..e6ff1a0883db27d02a0b49c49871c00d
                  executed = true;
              }
          }
-@@ -1001,6 +1009,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1002,6 +1010,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              if (this.hasStopped) return;
              this.hasStopped = true;
          }
@@ -113,7 +113,7 @@ index db27068d4284a63ba7b2072e22e9fc15f45f8556..e6ff1a0883db27d02a0b49c49871c00d
          if (!this.hasLoggedStop && this.isDebugging()) io.papermc.paper.util.TraceUtil.dumpTraceForThread("Server stopped"); // Paper - Debugging
          this.shutdownThread = Thread.currentThread(); // Paper - Improved watchdog support
          org.spigotmc.WatchdogThread.doStop(); // Paper - Improved watchdog support
-@@ -1510,7 +1519,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1511,7 +1520,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          boolean ret = false; // Paper - force execution of all worlds, do not just bias the first
          if (this.tickRateManager.isSprinting() || this.shouldRunAllTasks() || this.haveTime()) {
              for (ServerLevel level : this.getAllLevels()) {
@@ -122,7 +122,7 @@ index db27068d4284a63ba7b2072e22e9fc15f45f8556..e6ff1a0883db27d02a0b49c49871c00d
                      ret = true; // Paper - force execution of all worlds, do not just bias the first
                  }
              }
-@@ -1753,6 +1762,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1754,6 +1763,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
      public final io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList entitySchedulerTickList = new io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList(); // Paper - optimise Folia entity scheduler
  
@@ -139,7 +139,7 @@ index db27068d4284a63ba7b2072e22e9fc15f45f8556..e6ff1a0883db27d02a0b49c49871c00d
      protected void tickChildren(final BooleanSupplier haveTime) {
          ProfilerFiller profiler = Profiler.get();
          this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
-@@ -1803,26 +1822,62 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1804,26 +1823,62 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          this.updateEffectiveRespawnData();
  
          this.isIteratingOverLevels = true; // Paper - Throw exception on world create while being ticked
@@ -261,7 +261,7 @@ index 1c9cf98a70f52489d917745a910b13ea807dc363..6ca3994090a8dc8f768ada56cc31ef46
              if (chunk != null && chunk.sectionLightChanged(layer, pos.y())) {
                  this.chunkHoldersToBroadcast.add(chunk);
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 063dc2cf6c81519168e73d5a9ec35b327ef2d67b..3715b7045d942cf41ea0168869ab48ed7bce9396 100644
+index 088a2b73113a7dca4406dd5c1b18e9bea5523529..cef509e8bfb215570bad07ae51ba6e294c0da7a7 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -224,6 +224,25 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -386,10 +386,10 @@ index 09cc0f75c0dea7d9ef9caf9b1f14f46e4da84375..1845baef1c7da6f3b211f4dbdbe0c670
                              });
                          return true;
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index c25e68000fe65842bc7d837cb0aa13f70faaef7b..a71f43ef278ac47e63268fa87705186946e82197 100644
+index 5268b541026efa740ea123f708a91c157d923637..9b9c0287b974ae29b986f374e073bedd87dd90b1 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -407,8 +407,8 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -414,8 +414,8 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
                  capturedBlockEntities = new java.util.ArrayList<>(level.capturedBlockEntities.values());
                  level.capturedBlockEntities.clear();
  

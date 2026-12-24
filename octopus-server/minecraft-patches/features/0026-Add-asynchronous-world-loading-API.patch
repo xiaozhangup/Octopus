@@ -5,10 +5,10 @@ Subject: [PATCH] Add asynchronous world loading API
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index f9c7f66e91ca940aca4c8d09b0ec22a88a1798bd..bc252dfdb44d61e3cae60805cc3a09c28e86a36e 100644
+index 6084d23cfd9fdb418fecaf8ead334eaf42d2e5f0..86d1ee23d2ec188af7f0d8a1b4c9ee4fe7a2e2fa 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -749,6 +749,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -750,6 +750,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  loading.data()
              );
          }
@@ -16,7 +16,7 @@ index f9c7f66e91ca940aca4c8d09b0ec22a88a1798bd..bc252dfdb44d61e3cae60805cc3a09c2
          this.addLevel(serverLevel);
          this.initWorld(serverLevel, null);
      }
-@@ -925,6 +926,42 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -926,6 +927,42 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          new org.bukkit.event.world.WorldLoadEvent(level.getWorld()).callEvent(); // Paper - call WorldLoadEvent
      }
  
@@ -59,7 +59,7 @@ index f9c7f66e91ca940aca4c8d09b0ec22a88a1798bd..bc252dfdb44d61e3cae60805cc3a09c2
      protected GlobalPos selectLevelLoadFocusPos() {
          return this.worldData.overworldData().getRespawnData().globalPos();
      }
-@@ -1014,6 +1051,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1015,6 +1052,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              if (this.hasStopped) return;
              this.hasStopped = true;
          }
@@ -71,7 +71,7 @@ index f9c7f66e91ca940aca4c8d09b0ec22a88a1798bd..bc252dfdb44d61e3cae60805cc3a09c2
          this.worldTickExecutor.shutdownNow(); // Octopus
          if (!this.hasLoggedStop && this.isDebugging()) io.papermc.paper.util.TraceUtil.dumpTraceForThread("Server stopped"); // Paper - Debugging
          this.shutdownThread = Thread.currentThread(); // Paper - Improved watchdog support
-@@ -1804,6 +1846,61 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1805,6 +1847,61 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          wrapped.setContextClassLoader(MinecraftServer.class.getClassLoader());
          return wrapped;
      });
@@ -152,7 +152,7 @@ index 6ca3994090a8dc8f768ada56cc31ef46d8b05680..3f822c0a662ffba602ca5167d0966e74
      public void purgeUnload() {
          if (true) return; // Paper - rewrite chunk system
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 6081e1f43f3fe92ed3314722cf0fb8885d37b293..ecaa378c58ac66ea06afe6a760b8143732fc1320 100644
+index b412b6e86d18d1bba0f4f207beb89283d136887f..0f2ebe56495d402bfb0494d901bfa78841db2324 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -777,7 +777,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

@@ -5,10 +5,10 @@ Subject: [PATCH] Add server business EventBus
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index cd23dc9b70a6dfd6f4b9de594cecbc5fb4f3dc94..3e273eef92c57a6362bbf0e7f137f49a08f255c2 100644
+index ffa2446a19e007d4a02aaa727dae531111f0c622..3d4f11aedeca59557d1569cd6ae8159a29b9d3a1 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1051,6 +1051,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1052,6 +1052,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              if (this.hasStopped) return;
              this.hasStopped = true;
          }
@@ -16,7 +16,7 @@ index cd23dc9b70a6dfd6f4b9de594cecbc5fb4f3dc94..3e273eef92c57a6362bbf0e7f137f49a
          // Octopus start - asynchronous world loading
          this.worldLoadExecutor.shutdownNow();
          final boolean worldLoaderStopped = this.awaitWorldLoaderShutdown();
-@@ -1908,6 +1909,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1909,6 +1910,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          ProfilerFiller profiler = Profiler.get();
          this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
          this.server.entityTickers.beginTick(); // Octopus - entity tick callbacks

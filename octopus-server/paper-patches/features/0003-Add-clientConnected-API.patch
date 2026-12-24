@@ -5,10 +5,10 @@ Subject: [PATCH] Add clientConnected API
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 5acf2cfcd939708bf7845dfbc9dc36ff80add8c1..b40acb6ed0233d85758e88daf79d1575b386916c 100644
+index 1d8587ac69ddba5f25c77599867492d6add99472..e469576042127a98d233d19dc608eddcc12f63f0 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -247,6 +247,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -246,6 +246,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      private int hash = 0;
      private double health = 20;
      private boolean scaledHealth = false;
@@ -16,7 +16,7 @@ index 5acf2cfcd939708bf7845dfbc9dc36ff80add8c1..b40acb6ed0233d85758e88daf79d1575
      private double healthScale = 20;
      private CraftWorldBorder clientWorldBorder = null;
      private BorderChangeListener clientWorldBorderListener = this.createWorldBorderListener();
-@@ -2785,6 +2786,17 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2772,6 +2773,17 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
          return this.getHandle().allowsListing();
      }
  

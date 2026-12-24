@@ -5,10 +5,10 @@ Subject: [PATCH] Add Hamster local diagnostics
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 9ac126b51a739782c76b77676c2a64f417bf1860..990223ef26087bdb557732e394f9a4ec75862149 100644
+index c997a5c6c6a4c7e4025ca034b50c9cf06183b0de..f9449923acdb0a7788d4b8c53e59ad00e79cc75a 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -141,6 +141,18 @@ public class GlobalConfiguration extends ConfigurationPart {
+@@ -182,6 +182,18 @@ public class GlobalConfiguration extends ConfigurationPart {
          public boolean sendCommandParseFailureMessage = true;
      }
  

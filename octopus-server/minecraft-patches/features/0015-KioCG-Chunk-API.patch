@@ -17,10 +17,10 @@ index 4baf46256e90a87d684e57ff623076a8e9395f31..c9c3a42ac456288d966d280f6091bd77
      }
  
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 620e04370f2dfa014c79db1e305cf3a2238d526c..f9c7f66e91ca940aca4c8d09b0ec22a88a1798bd 100644
+index 0c286e8e952e2d15b66f7ab15b9382c9337671d5..6084d23cfd9fdb418fecaf8ead334eaf42d2e5f0 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1625,7 +1625,30 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1626,7 +1626,30 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          new com.destroystokyo.paper.event.server.ServerTickStartEvent(this.tickCount+1).callEvent(); // Paper - Server Tick Events
          this.tickCount++;
          this.tickRateManager.tick();
@@ -52,7 +52,7 @@ index 620e04370f2dfa014c79db1e305cf3a2238d526c..f9c7f66e91ca940aca4c8d09b0ec22a8
              this.lastServerStatus = nano;
              this.status = this.buildServerStatus();
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 1741d4d5464068d1570c9626de4b37844faac802..12d1b5900bc2ab1a8cb149221a6b1ace3c9d885e 100644
+index e9228a031ff87cf46448717b0531f26db924c443..54be20fdce3e6f3814c0066d7cc3b05bf506ee3c 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1440,11 +1440,14 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -88,10 +88,10 @@ index 1741d4d5464068d1570c9626de4b37844faac802..12d1b5900bc2ab1a8cb149221a6b1ace
              for (Entity passenger : entity.getPassengers()) {
                  this.tickPassenger(entity, passenger, isActive); // Paper - EAR 2
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 97bb6d818480430e122366cfcb7e11f8339579d5..2431d400078cf7630894845f1b1b88ee0f6b17f0 100644
+index d1a06fe57eadf65c9bcdd3ec129f5d6ffb2e71de..58895fbd588c5e8a5d42bbe955669b061e7773ff 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -823,7 +823,34 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -836,7 +836,34 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          if (this.postEffectsDirty) {
              this.sendPostEffects();
          }
@@ -127,10 +127,10 @@ index 97bb6d818480430e122366cfcb7e11f8339579d5..2431d400078cf7630894845f1b1b88ee
      private void updatePlayerAttributes() {
          AttributeInstance blockInteractionRange = this.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
 diff --git a/net/minecraft/world/entity/AreaEffectCloud.java b/net/minecraft/world/entity/AreaEffectCloud.java
-index c4dfcf30f3e055938d5d7bf13bdb8655cce65f7c..1af574fea032be8876d0593c8c217d998a1b6a42 100644
+index 435fef5ae2703af449405396f2ff41027b35f5c4..807caf853743154026432161b271d3567433a34c 100644
 --- a/net/minecraft/world/entity/AreaEffectCloud.java
 +++ b/net/minecraft/world/entity/AreaEffectCloud.java
-@@ -438,4 +438,11 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
+@@ -444,4 +444,11 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
              return super.applyImplicitComponent(type, value);
          }
      }
@@ -236,10 +236,10 @@ index c78bf7fecfb76463d636f662be4c72db1435c399..6157f7113d6365b5cb7c2d8b8c70271f
 +    // KioCG end
  }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index e78a5ff643ca4b6cec124444798f97babd3c23df..2d9b45ec41e7bfb144533a9e7aee21d918e6cce8 100644
+index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..722a3db79b4d0cb59d86ec84d195396852fc3a08 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -104,6 +104,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -103,6 +103,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      // Paper start - rewrite chunk system
      private boolean postProcessingDone;
      private ca.spottedleaf.moonrise.patches.chunk_system.scheduling.NewChunkHolder chunkAndHolder;
@@ -247,7 +247,7 @@ index e78a5ff643ca4b6cec124444798f97babd3c23df..2d9b45ec41e7bfb144533a9e7aee21d9
  
      @Override
      public final boolean moonrise$isPostProcessingDone() {
-@@ -934,6 +935,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -929,6 +930,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
                      try {
                          ProfilerFiller profiler = Profiler.get();
                          profiler.push(this::getType);
@@ -255,7 +255,7 @@ index e78a5ff643ca4b6cec124444798f97babd3c23df..2d9b45ec41e7bfb144533a9e7aee21d9
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
                          if (this.blockEntity.getType().isValid(blockState)) {
                              this.ticker.tick(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState, this.blockEntity);
-@@ -962,6 +964,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -957,6 +959,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
                          LevelChunk.this.level.getCraftServer().getPluginManager().callEvent(new com.destroystokyo.paper.event.server.ServerExceptionEvent(new com.destroystokyo.paper.exception.ServerInternalException(msg, t))); // Paper - ServerExceptionEvent
                          LevelChunk.this.removeBlockEntity(this.getPos());
                          // Paper end - Prevent block entity and entity crashes

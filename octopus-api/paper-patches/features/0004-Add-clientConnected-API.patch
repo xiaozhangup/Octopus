@@ -5,10 +5,10 @@ Subject: [PATCH] Add clientConnected API
 
 
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index e763c44f999df2814be8fbc2dfb9eceead2e77db..f6c82739fd0a83bb2a3e193d9ff949278a352398 100644
+index 42427de7f7c8778f0dc689bbeed0d7593a58593c..2bdeccb17f9578387732866dcc1fcb34755777ec 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -3625,6 +3625,14 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+@@ -3627,6 +3627,14 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
          builder.hat(this.getClientOption(ClientOption.SKIN_PARTS).hasHatsEnabled());
      }
  

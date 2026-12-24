@@ -5,10 +5,10 @@ Subject: [PATCH] Add clientConnected API
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 8a6e3dee078ec943ec191ef6b0a4ceaafc3a24e9..218ffde2b3cfc28c31890af10304f752a3ebf34d 100644
+index 2f451c385f7821df041f4371d59bdd074b53a271..581afa121c1118c80ecd9ec5beb368b8576844f4 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -443,6 +443,7 @@ public abstract class PlayerList {
+@@ -444,6 +444,7 @@ public abstract class PlayerList {
              player.closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.DISCONNECT); // Paper - Inventory close reason
          }
  

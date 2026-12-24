@@ -5,10 +5,10 @@ Subject: [PATCH] Resend full clock state one tick after login
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 4299db265c1b78611646fe31dd793cd6b65ee61e..b94e16754366766bbd1b492e0652da71191f55f1 100644
+index 5c9de646909d9f58c07d07026338d5248625a8e5..775ba1be8f8a8996527cd35ef51ee9bb316e281b 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -308,6 +308,13 @@ public abstract class PlayerList {
+@@ -309,6 +309,13 @@ public abstract class PlayerList {
          player.initInventoryMenu();
          this.server.notificationManager().playerJoined(player);
          playerConnection.resumeFlushing();

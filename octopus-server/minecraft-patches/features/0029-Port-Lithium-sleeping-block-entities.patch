@@ -38,10 +38,10 @@ index d8cacf975c2c35e5fe7370bd5b007fbe0d4bd031..1c8e2a7cdcb7f134d4936adf3c91ee5b
      }
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index ecaa378c58ac66ea06afe6a760b8143732fc1320..0a11ecdaf5dbea846a2862ac5419c4312e36852a 100644
+index 0f2ebe56495d402bfb0494d901bfa78841db2324..fbe4f253b946bfb328db6aa1c8a6ffff27d4acda 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -2805,6 +2805,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2807,6 +2807,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
          for (TickingBlockEntity ticker : this.blockEntityTickers) {
              BlockPos blockPos = ticker.getPos();
@@ -123,7 +123,7 @@ index 29170f3fcb0cf02059729fa2738e82bbb45dbdd8..9cc4afa63d9fb78a65eecb9eb876b3df
              ItemStack itemStack = container.getItem(i);
              if (!itemStack.isEmpty()) {
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index a71f43ef278ac47e63268fa87705186946e82197..c0a744ea42e305968b93b62a83ddb4e3e1d6fcaa 100644
+index 9b9c0287b974ae29b986f374e073bedd87dd90b1..170c2b417f1e083c05a3c72e60b382aadba49173 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
 @@ -156,6 +156,10 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
@@ -137,7 +137,7 @@ index a71f43ef278ac47e63268fa87705186946e82197..c0a744ea42e305968b93b62a83ddb4e3
  
      public static DataResult<ItemStack> validateStrict(final ItemStack itemStack) {
          DataResult<?> result = validateComponents(itemStack.getComponents());
-@@ -1310,6 +1314,13 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1320,6 +1324,13 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
      }
  
      public void setCount(final int count) {
@@ -151,7 +151,7 @@ index a71f43ef278ac47e63268fa87705186946e82197..c0a744ea42e305968b93b62a83ddb4e3
          this.count = count;
      }
  
-@@ -1377,4 +1388,49 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1387,4 +1398,49 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
              .or(() -> Optional.ofNullable(this.getItem().getItemDamageSource(attacker)))
              .orElseGet(attacker::createDamageSource);
      }
@@ -202,10 +202,10 @@ index a71f43ef278ac47e63268fa87705186946e82197..c0a744ea42e305968b93b62a83ddb4e3
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 4b4200f62e9fa7f709530429224a50de7943d740..173c856205e3b49300d640062c8a7eb7728e2b1d 100644
+index fe437fd1423b9c3b512870b5ffd1ebc83682bcd3..4db7569114d2baa28a6637bcd5cdae4dd117444b 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1164,6 +1164,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1169,6 +1169,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
                  } // Paper - Fix block place logic
              }
  
@@ -213,7 +213,7 @@ index 4b4200f62e9fa7f709530429224a50de7943d740..173c856205e3b49300d640062c8a7eb7
              if ((updateFlags & Block.UPDATE_SKIP_POI) == 0) // Paper - temporary flag
              this.updatePOIOnBlockStateChange(pos, oldState, newState);
          }
-@@ -1509,7 +1510,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1513,7 +1514,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          // Paper end - Fix MC-117075 use removeAll
              if (ticker.isRemoved()) {
                  toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
@@ -222,7 +222,7 @@ index 4b4200f62e9fa7f709530429224a50de7943d740..173c856205e3b49300d640062c8a7eb7
                  ticker.tick();
                  // Paper start - rewrite chunk system
                  if ((++tickedEntities & 7) == 0) {
-@@ -2159,6 +2160,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2167,6 +2168,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      @Override
      public abstract EnvironmentAttributeSystem environmentAttributes();
  
@@ -1181,7 +1181,7 @@ index c669d0ad531fc43bb7799bd011ed73ccf7b6244a..80d2f976f081221b8f7a57c9ec6a7324
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index c094f53b72811eb20873944a5cedeb1ab24337ee..36f6a754ba19da897429986d645de796e08d37a0 100644
+index d36b87057a23063ad8634299619986e90c702cdd..a3a345ebd35ef2dd814f4927e92ccde7f81ae882 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 @@ -28,7 +28,7 @@ import net.minecraft.world.level.storage.ValueOutput;
@@ -2359,10 +2359,10 @@ index 0723a7bb0338c6fd3475f60a1e5938e813c31f98..05ca4e880575f772ec23964e86733ba6
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 2d9b45ec41e7bfb144533a9e7aee21d918e6cce8..bf0fbbfcb7132526e124727b76f3b7b7f12f036c 100644
+index 722a3db79b4d0cb59d86ec84d195396852fc3a08..485ba19687464b7e74c92be15bd9b4b5e89ac924 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -900,10 +900,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -895,10 +895,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              this.tickersInLevel.compute(blockEntity.getBlockPos(), (blockPos, existingTicker) -> {
                  TickingBlockEntity actualTicker = this.createTicker(blockEntity, ticker);
                  if (existingTicker != null) {
@@ -2375,7 +2375,7 @@ index 2d9b45ec41e7bfb144533a9e7aee21d918e6cce8..bf0fbbfcb7132526e124727b76f3b7b7
                      this.level.addBlockEntityTicker(result);
                      return result;
                  } else {
-@@ -1003,14 +1005,14 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -998,14 +1000,14 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          void run(LevelChunk levelChunk);
      }
  

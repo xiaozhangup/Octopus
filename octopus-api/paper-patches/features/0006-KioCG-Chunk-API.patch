@@ -16,10 +16,10 @@ index d873b78f6935a23ff8f6092b80968267b182cc0f..b4323370859dd4d9e86614484cdb9d2e
 +    long getChunkHotAvg(); // KioCG
  }
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index f6c82739fd0a83bb2a3e193d9ff949278a352398..4dc4695f0437053a10b2852ea7d757182bc6eb3c 100644
+index 2bdeccb17f9578387732866dcc1fcb34755777ec..580af04351ab22866449456c831eea3242ae17b9 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -4103,4 +4103,6 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+@@ -4115,4 +4115,6 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
       * @return the post-effects
       */
      PlayerPostEffects postEffects();

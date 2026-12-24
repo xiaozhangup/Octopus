@@ -5,10 +5,10 @@ Subject: [PATCH] Track how much MSPT each world used
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index e6ff1a0883db27d02a0b49c49871c00df9919b3f..bf319ca1703232c1422e3425826407828ac03b7b 100644
+index 399ede883e978612c6b68f556d3413e02420c4a8..3496cd1b7fc470e746b1660beb72ae943d5ae89a 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1833,6 +1833,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1834,6 +1834,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              // Octopus start
              java.util.concurrent.Callable<Pair<ServerLevel, Throwable>> tickingFunction = () -> {
                  level.worldTaskQueueInstance.acquirePoller();
@@ -16,7 +16,7 @@ index e6ff1a0883db27d02a0b49c49871c00df9919b3f..bf319ca1703232c1422e342582640782
                  try {
                      level.tick(haveTime);
                  } catch (Throwable throwable) {
-@@ -1842,6 +1843,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1843,6 +1844,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                      level.worldTaskQueueInstance.finalizeCyclicalTasks();
                      level.explosionDensityCache.clear(); // Paper - Optimize explosions // Octopus - Move up
                      level.worldTaskQueueInstance.releasePoller();
@@ -24,7 +24,7 @@ index e6ff1a0883db27d02a0b49c49871c00df9919b3f..bf319ca1703232c1422e342582640782
                  }
                  return Pair.of(level, null);
              };
-@@ -1864,7 +1866,19 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1865,7 +1867,19 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                      result = tickTask.get();
                  }
  
@@ -46,7 +46,7 @@ index e6ff1a0883db27d02a0b49c49871c00df9919b3f..bf319ca1703232c1422e342582640782
                  Throwable throwable = result.getRight();
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 3715b7045d942cf41ea0168869ab48ed7bce9396..ce4da90a0a821010be453cf5128b2b7f1380a0b3 100644
+index cef509e8bfb215570bad07ae51ba6e294c0da7a7..0d8777db1b04d635ecdd8c2e7ba0ce41ed22b320 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -630,6 +630,13 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

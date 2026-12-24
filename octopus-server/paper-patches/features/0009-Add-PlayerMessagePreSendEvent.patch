@@ -5,10 +5,10 @@ Subject: [PATCH] Add PlayerMessagePreSendEvent
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 009c1ab8dadcb546121190eec410cdc3b8e56738..d1bb01d0a54c825c387fc0b2514419bcbb17e4a0 100644
+index 549b58e5e5efac24d729e2fa48a5e63596993aee..c05722c00a2e4f24f9a9a8de0367a554db0fa147 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -2863,7 +2863,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2850,7 +2850,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      @Override
      public void sendMessage(final net.kyori.adventure.text.Component message) {
          if (getHandle().connection == null) return;
@@ -22,7 +22,7 @@ index 009c1ab8dadcb546121190eec410cdc3b8e56738..d1bb01d0a54c825c387fc0b2514419bc
      }
  
      @Override
-@@ -3123,8 +3128,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3110,8 +3115,12 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
          @Override
          public void sendMessage(net.md_5.bungee.api.ChatMessageType position, UUID sender, BaseComponent... components) {
              if (CraftPlayer.this.getHandle().connection == null) return;

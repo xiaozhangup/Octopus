@@ -5,10 +5,10 @@ Subject: [PATCH] Add entity tick callback API
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index ae41c51a3b0157022e101341f17d12e41bb893c6..cd23dc9b70a6dfd6f4b9de594cecbc5fb4f3dc94 100644
+index 63cc29f396ca66d73a76a8a1bda2108942f321bf..ffa2446a19e007d4a02aaa727dae531111f0c622 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1907,6 +1907,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1908,6 +1908,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      protected void tickChildren(final BooleanSupplier haveTime) {
          ProfilerFiller profiler = Profiler.get();
          this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
@@ -17,7 +17,7 @@ index ae41c51a3b0157022e101341f17d12e41bb893c6..cd23dc9b70a6dfd6f4b9de594cecbc5f
          // Paper start - optimise Folia entity scheduler
          ((io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler)org.bukkit.Bukkit.getGlobalRegionScheduler()).tick();
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 2182c7e557ccbdd076e7b2d3ebdf9dec38d5baae..08f09130085a18ff2d82f0badd6b00ffd8598151 100644
+index c3b4ed4946c099fb3927a33c1c944183f5bca728..860fb1db722e601f59d40e053f2b758e4d376907 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -1448,6 +1448,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet

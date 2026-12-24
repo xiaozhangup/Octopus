@@ -5,10 +5,10 @@ Subject: [PATCH] Add PlayerMessagePreSendEvent
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 2431d400078cf7630894845f1b1b88ee0f6b17f0..7b6eb21fca7cd21266d8cdb7b5ccb043fa2177a3 100644
+index 58895fbd588c5e8a5d42bbe955669b061e7773ff..1cec4168ba16cd26eb15bc31139a46a83e94615d 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -2519,14 +2519,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2532,14 +2532,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
  
      public void sendSystemMessage(final Component message, final boolean overlay) {
          if (this.acceptsSystemMessages(overlay)) {
