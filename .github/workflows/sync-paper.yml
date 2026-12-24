@@ -1,4 +1,4 @@
-name: Sync Paper
+name: Upstream Paper
 
 on:
   schedule:
