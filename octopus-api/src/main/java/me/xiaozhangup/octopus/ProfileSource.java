@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface ProfileSource {
     boolean save(@NotNull Player player, byte @NotNull [] data) throws IOException;
     @NotNull Optional<byte[]> load(@NotNull String playerName, @NotNull String uuid) throws IOException;
+    @NotNull Optional<byte[]> read(@NotNull String playerName, @NotNull String uuid) throws IOException;
 }

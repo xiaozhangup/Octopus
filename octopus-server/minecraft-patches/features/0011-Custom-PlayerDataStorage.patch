@@ -211,7 +211,7 @@ index c826bac8fe147492dd7536d84bfb6694921a5281..89f47de70da1b14d1dbcf75483822560
 +    // Octopus end - Custom DataSource
  }
 diff --git a/net/minecraft/world/level/storage/PlayerDataStorage.java b/net/minecraft/world/level/storage/PlayerDataStorage.java
-index 90a4ec046c527453006479017f2ae3f5802111b2..579385e9313a9ad8099a1f42938f379c70e9cde7 100644
+index 90a4ec046c527453006479017f2ae3f5802111b2..9707a60aae8fc7219625331c8d988764a58d2c1d 100644
 --- a/net/minecraft/world/level/storage/PlayerDataStorage.java
 +++ b/net/minecraft/world/level/storage/PlayerDataStorage.java
 @@ -24,6 +24,14 @@ public class PlayerDataStorage {
@@ -246,9 +246,25 @@ index 90a4ec046c527453006479017f2ae3f5802111b2..579385e9313a9ad8099a1f42938f379c
              NbtIo.writeCompressed(dataToStore, tmpFile);
              Path realFile = playerDirPath.resolve(player.getStringUUID() + ".dat");
              Path oldFile = playerDirPath.resolve(player.getStringUUID() + ".dat_old");
-@@ -91,6 +105,22 @@ public class PlayerDataStorage {
+@@ -90,7 +104,38 @@ public class PlayerDataStorage {
+         return Optional.empty();
      }
  
++    // Octopus start - Custom DataSource
++    public Optional<CompoundTag> read(final NameAndId nameAndId) {
++        if (this.dataSource == null) return this.load(nameAndId);
++        try {
++            return this.dataSource.read(nameAndId.name(), nameAndId.id().toString()).map(compoundTag -> {
++                int dataVersion = NbtUtils.getDataVersion(compoundTag);
++                return DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, dataVersion);
++            });
++        } catch (Exception e) {
++            LOGGER.warn("Failed to read player data for {}", nameAndId.id(), e);
++            return Optional.empty();
++        }
++    }
++    // Octopus end - Custom DataSource
++
      public Optional<CompoundTag> load(final NameAndId nameAndId) {
 +        // Octopus start - PlayerDataSource
 +        if (this.dataSource != null) {

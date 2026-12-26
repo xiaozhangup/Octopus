@@ -4,11 +4,24 @@ Date: Wed, 31 Dec 2025 22:59:09 +0800
 Subject: [PATCH] Custom PlayerDataStorage
 
 
+diff --git a/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java b/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
+index 1aa8f1e0a3093a8b9e77213c56f987cd6ca7df86..71fcc147237ddf0f671904ad18c5fd207db8c198 100644
+--- a/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
++++ b/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
+@@ -197,7 +197,7 @@ public class CraftOfflinePlayer implements OfflinePlayer, ConfigurationSerializa
+ 
+     private CompoundTag getData() {
+         // This method does not use the problem reporter
+-        return this.storage.load(this.nameAndId).orElse(null);
++        return this.storage.read(this.nameAndId).orElse(null); // Octopus - Custom DataSource
+     }
+ 
+     private CompoundTag getBukkitData() {
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index a4874a39e67f510477061039935002f9c862996d..2b32659f254b6a261bd93c0306666b4867757f22 100644
+index a4874a39e67f510477061039935002f9c862996d..68556c97e862c4f37831eee18c30b3bf800cef7b 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -2742,6 +2742,114 @@ public final class CraftServer implements Server {
+@@ -2742,6 +2742,122 @@ public final class CraftServer implements Server {
          return this.adventure$audiences;
      }
  
@@ -30,7 +43,15 @@ index a4874a39e67f510477061039935002f9c862996d..2b32659f254b6a261bd93c0306666b48
 +
 +                    @Override
 +                    public Optional<net.minecraft.nbt.CompoundTag> load(String playerName, String uuid) throws IOException {
-+                        Optional<byte[]> data = source.load(playerName, uuid);
++                        return decode(source.load(playerName, uuid));
++                    }
++
++                    @Override
++                    public Optional<net.minecraft.nbt.CompoundTag> read(String playerName, String uuid) throws IOException {
++                        return decode(source.read(playerName, uuid));
++                    }
++
++                    private static Optional<net.minecraft.nbt.CompoundTag> decode(Optional<byte[]> data) throws IOException {
 +                        if (data.isEmpty()) return Optional.empty();
 +                        java.io.ByteArrayInputStream inStream = new java.io.ByteArrayInputStream(data.get());
 +                        return Optional.of(net.minecraft.nbt.NbtIo.readCompressed(inStream, net.minecraft.nbt.NbtAccounter.unlimitedHeap()));
@@ -123,3 +144,16 @@ index a4874a39e67f510477061039935002f9c862996d..2b32659f254b6a261bd93c0306666b48
      @Override
      public void reloadPermissions() {
          pluginManager.clearPermissions();
+diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+index 549b58e5e5efac24d729e2fa48a5e63596993aee..b9af7cc0f7f504c77613d66642b646a9a5ce3d76 100644
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+@@ -1348,7 +1348,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public void loadData() {
+-        this.server.getHandle().playerIo.load(this.getHandle().nameAndId())
++        this.server.getHandle().playerIo.read(this.getHandle().nameAndId()) // Octopus - Custom DataSource
+             .map(tag -> TagValueInput.create(ProblemReporter.DISCARDING, this.server.getServer().registryAccess(), tag))
+             .ifPresent(this.getHandle()::load);
+     }

@@ -20,7 +20,7 @@ index a803312e0fd3607007fc9666f376138ef77e0234..e89598cda38581c6f75c43503edd6d6e
          ((org.bukkit.craftbukkit.CraftServer) this.server).entityTickers.unregisterAll(plugin);
          // Octopus end - entity tick callbacks
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index f5cdd8e742457b496c208a45290524e4d3f38d92..a0889c32ba16cb7695bc512d5b112ad1d730070a 100644
+index e50f7db4ed09b7538888738ca3635e5589bd7983..c789ecc3fc94d5e9a7644cb4a0daa8e178ee25be 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 @@ -390,6 +390,7 @@ public final class CraftServer implements Server {
@@ -31,7 +31,7 @@ index f5cdd8e742457b496c208a45290524e4d3f38d92..a0889c32ba16cb7695bc512d5b112ad1
          this.playerList = (DedicatedPlayerList) playerList;
          this.playerView = MCUtil.transformUnmodifiable(playerList.getPlayers(), ServerPlayer::getBukkitEntity);
          this.serverVersion = io.papermc.paper.ServerBuildInfo.buildInfo().asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_SIMPLE); // Paper - improve version
-@@ -3303,6 +3304,15 @@ public final class CraftServer implements Server {
+@@ -3311,6 +3312,15 @@ public final class CraftServer implements Server {
          return mobGoals;
      }
  
